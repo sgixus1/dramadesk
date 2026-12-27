@@ -2,10 +2,25 @@ name: Windows release
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v*']
 permissions:
   contents: read
 jobs:
+  history:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish archived history without overwriting any branch
+        run: |
+          base64 -d history/2G.bundle.b64 > /tmp/2G.bundle
+          git bundle verify /tmp/2G.bundle
+          git fetch /tmp/2G.bundle refs/heads/master
+          test "$(git rev-parse FETCH_HEAD)" = fb986040c0aa71f371b80c089eb762c0019b1cb4
+          git push origin FETCH_HEAD:refs/heads/history/phase-2g
   build:
     runs-on: ubuntu-latest
     steps:
