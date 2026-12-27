@@ -40,3 +40,7 @@ Parent a37bbf5c583dc13e770bbfd17cb322811b92c1bd, tag phase-2i. Public Hongguo ma
 - https://github.com/aston314/hongguo-tv and https://github.com/aston314/hongguo-tv-releases were read as documentation only. Neither states a licence. They describe obtaining episodes with generated app request signatures, registered device identities and decryption of protected streams. That circumvents access controls. No code, keys, endpoints or method was used.
 
 The Undersea Kingdom serial remains a separate licensed regression source, listed above. It is not evidence about Hongguo. The 437 clips used for the merge test were generated locally and are not distributed.
+
+## Phase 2K · 2026-12-28
+
+Parent a07a71017e62857e1c6eff4f2761deddac5cf903. Checked public player metadata through DramaDesk on Windows for https://hongguoduanju.com/player/7722534784567626814 (437) and https://hongguoduanju.com/player/7720137581140118552 (142). Both reported three guest episodes, three published pages, protected playback and a lock starting at episode 4. No authorized file feed was available for either. The source lookup uses an operator-configured folder or HTTPS directory and the existing strict JSON format. It does not contact a third-party provider by default. The separate end-to-end test uses the existing Undersea Kingdom source and license documented above.

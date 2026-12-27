@@ -63,15 +63,27 @@ aside{border:1px solid #303239;background:#191b20;box-shadow:0 20px 45px #0002}
 #queueWarning{color:#ffb7a7;overflow-wrap:anywhere}#queueWarning:empty,#warning:empty{display:none}
 #lookup,.row>button{flex:none}
 #download{background:#ff7969;color:#181112;font-weight:600}
+#provider{padding:9px 0;border-bottom:1px solid #34373d}
+#provider .row{margin:10px 0;flex-wrap:wrap}
+#connection,#resolver{display:block;overflow-wrap:anywhere;line-height:1.5}
+#resolver:empty{display:none}
+#resolver{color:#f9c18d;margin:10px 0}
+#provider summary{margin-top:0}
 </style>
 <header><b>▶︎</b><strong>DramaDesk</strong><small>红果短剧</small><span id=guest>Guest · Local history</span><button id=saved>♥ Favourites</button><button id=watchLog>Watch history</button><button id=jobs>Queue</button><button id=refresh>Refresh catalogue</button></header>
 <main><section><div id=keep hidden><strong>Continue watching</strong><div id=resume></div></div><div id=routes aria-label="Hongguo collections"><button data-route="" aria-pressed="true">Discover</button><button data-route="romance" aria-pressed="false">Romance</button><button data-route="period" aria-pressed="false">Historical</button><button data-route="suspense" aria-pressed="false">Suspense</button><button data-route="comeback" aria-pressed="false">Comeback</button><button data-route="family" aria-pressed="false">Family</button><button data-route="horror" aria-pressed="false">Horror</button><select id=otherGenre aria-label="More genres"><option value="">More genres</option><option value="action">Action</option><option value="adventure">Adventure</option><option value="clan">Clan</option><option value="comedy">Comedy</option><option value="costume">Costume</option><option value="cute-kids">Cute Kids</option><option value="disaster">Disaster</option><option value="drama">Drama</option><option value="fantasy">Fantasy</option><option value="growth">Growth</option><option value="legend">Legend</option><option value="sci-fi">Sci Fi</option><option value="supernatural">Supernatural</option><option value="thriller">Thriller</option><option value="urban">Urban</option><option value="variety">Variety</option><option value="war">War</option><option value="wonder">Wonder</option><option value="youth">Youth</option></select></div><div id=spot hidden><img id=cover><article><small id=kicker></small><h1 id=featured></h1><p id=pitch></p><div class=row><button id=preview>▶︎ Preview</button><button id=open>Details</button></div></article></div><nav><input id=query placeholder="Title, cast, plot or Hongguo URL"><button id=lookup style="white-space:nowrap" hidden>Open series</button><select id=genre><option value="">All genres</option></select></nav><select aria-label="Collection" id=kind><option value="">All collections</option><option>Favourites</option><option>Hot</option><option>Featured</option><option>Live action</option><option>AI drama</option><option>Motion comics</option></select> <select id=sort aria-label="Sort"><option>Catalogue order</option><option>Highest rated</option><option>Shortest series</option><option>Longest series</option><option>Title A–Z</option></select><div id=stats><p id=info></p><button id=bigger>Search 3 more pages</button></div><div id=grid></div><button id=more>Load page 2</button></section>
 <aside><h2>Make one film</h2><label for=mode>Where the episodes come from</label><select id=mode><option value=series>Download series · from the catalogue</option><option value=list>Import licensed list · direct downloads</option><option value=local selected>Combine local files · already on this PC</option></select>
 <div class=row><div style="flex:1"><label for=film>Film title</label><input id=film placeholder="Title"></div><div style="width:80px"><label for=count>Episodes</label><input id=count type=number min=1 max=2000></div></div><p><a id=detail hidden target=_blank rel=noreferrer>View on Hongguo ↗</a></p>
+<details id=provider><summary>Connect a distributor</summary>
+<p>Use a trusted folder or HTTPS directory containing one licensed JSON list per series. Choosing Download series sends that series ID to your configured server.</p>
+<label for=base>Manifest directory</label><input id=base placeholder="HTTPS directory or local folder">
+<div class=row><button id=browseBase>Browse</button><button id=connect>Save</button><button id=disconnect>Disconnect</button></div>
+<small id=connection role=status></small>
+<div id=libraryKeys hidden><label for=manifestID>Open a series by ID</label><div class=row><input id=manifestID list=knownIDs><datalist id=knownIDs></datalist><button id=openID>Load</button></div></div></details>
 <div id=seriesPanel hidden aria-live=polite></div>
 <details id=importer><summary>Import complete series</summary><div id=target hidden><span></span><button id=unlink>Remove match</button></div><button id=classics><small>Internet Archive · Load list</small>Undersea Kingdom (1936) ↗</button><button id=licensed>Undersea Kingdom · 12 checked sources</button><textarea id=manifest rows=3 placeholder="Internet Archive item URL, HTTPS feed, numbered RSS, JSON or M3U"></textarea><input type=file id=file aria-label="Open series list" accept=".m3u,.json,.xml,.rss,.m3u8"><button id=importList>Check & load episodes</button><p id=report role=status></p></details>
 <details id=chooser hidden><summary id=howmany></summary><p>Choose episodes from your files or full link list. Partial exports use a separate filename.</p><button id=all>All</button> <button id=none>Clear</button><div id=parts></div></details>
-<div id=local><label>Episode folder · 001.mp4, 002.mp4 …</label><div class=row><input id=folder><button onclick="pick('folder')">Browse</button></div></div>
+<small id=resolver role=status></small><div id=local><label>Episode folder · 001.mp4, 002.mp4 …</label><div class=row><input id=folder><button onclick="pick('folder')">Browse</button></div></div>
 <textarea hidden id=links rows=5 placeholder="Paste one direct MP4 URL per line in episode order. No watch pages."></textarea>
 <div id=sourceCard hidden></div><div id=audit hidden aria-live=polite></div>
 <button id=listen>▶︎ Play selected episodes</button><label>Save film to</label><div class=row><input id=output><button onclick="pick('output')">Browse</button></div>
@@ -206,11 +218,13 @@ $('start').onclick=async()=>{
  try{await syncQueue({Op:'add',Job:{Identity:identity(),Verify:true,Checksums:web?imported?.Checksums:null,Selected:subset?[...picks].sort((a,b)=>a-b):[],Title:$('film').value.trim(),Count:Number($('count').value),Folder:web?'':$('folder').value,Output:$('output').value,Links:web?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}})}
  finally{updateStart()}
 }
+let requestID=0,configSeq=0,providerBase=''
 let imported=null,matchShow=null,seriesShow=null,siteStatus=null,siteSeq=0
 const isWeb=()=>$('mode').value!=='local'
 const seriesReady=()=>!!seriesShow&&imported?.Identity?.SeriesID===seriesShow.ID&&imported.Count===seriesShow.Count
 $('mode').onchange=()=>{
  const m=$('mode').value
+ if(m!=='series'){$('resolver').textContent='';requestID++}
  $('local').hidden=m!=='local'
  $('importer').hidden=m==='local'
  $('links').hidden=m!=='list'||!!imported?.Identity
@@ -239,13 +253,61 @@ function blocked(){
  return ''
 }
 function fillShow(s){
+ requestID++;$('resolver').textContent=''
  clearTarget();releaseManifest();seriesShow=s;siteStatus=null;siteSeq++
  $('film').value=s.Title;$('count').value=s.Count;$('links').value='';$('folder').value='';$('subs').value='';resetPicks()
  $('detail').hidden=false;$('detail').href='https://hongguoduanju.com/detail?series_id='+s.ID
  $('sheet').close()
 }
+async function configure(op,base){
+ const seq=++configSeq
+ if(op==='save')requestID++
+ try{
+ const state=await(await api('provider',JSON.stringify({Op:op,Base:base}))).json()
+ if(seq!==configSeq)return
+ providerBase=state.base
+ $('base').value=providerBase
+ $('connection').textContent=providerBase?'Connected. Lists are checked by series ID and episode count.':'No distributor connected.'
+ $('libraryKeys').hidden=!providerBase
+ $('knownIDs').replaceChildren()
+ if(op==='save'&&seriesShow&&$('mode').value==='series'){
+ clearTarget()
+ releaseManifest();$('links').value='';audit();resolveShow(seriesShow)
+ }
+ if(providerBase){
+ const ids=await(await api('provider',JSON.stringify({Op:'list'}))).json()
+ if(seq!==configSeq)return
+ for(const id of ids)$('knownIDs').append(new Option(id,id))
+ if(ids.length)$('manifestID').value=ids[0]
+ }
+ }catch(e){if(seq===configSeq)$('connection').textContent=e.message}
+}
+$('openID').onclick=async()=>{
+ const seq=++requestID,id=$('manifestID').value.trim()
+ try{
+ const j=await(await api('provider',JSON.stringify({Op:'resolve',ID:id,Count:0}))).json()
+ if(seq!==requestID)return
+ applyList(j,null)
+ $('connection').textContent='Loaded '+j.Title+' · '+j.Count+' episodes'
+ }catch(e){if(seq===requestID)$('connection').textContent=e.message}
+}
+$('connect').onclick=()=>{if($('base').value.trim())configure('save',$('base').value)}
+$('disconnect').onclick=()=>configure('save','')
+$('browseBase').onclick=()=>pick('base')
+configure('read')
+async function resolveShow(s){
+ const seq=++requestID
+ const note=$('resolver')
+ note.textContent='Looking for '+s.ID+'.json…'
+ try{
+ const j=await(await api('provider',JSON.stringify({Op:'resolve',ID:s.ID,Count:s.Count}))).json()
+ if(seq!==requestID||s!==seriesShow||matchShow||$('mode').value!=='series')return
+ applyList(j,s)
+ note.textContent='Matched '+s.ID+'.json · Review the license before downloading.'
+ }catch(e){if(seq===requestID)note.textContent=e.message}
+}
 function chooseSeries(s){
- fillShow(s);setMode('series')
+ fillShow(s);setMode('series');resolveShow(s)
  $('mode').scrollIntoView({block:'nearest'})
 }
 async function checkSite(s){
@@ -255,6 +317,7 @@ async function checkSite(s){
  if(seq===siteSeq){siteStatus=found;renderSeries()}
 }
 function openMatch(s){
+ requestID++;$('resolver').textContent=''
  matchShow=s
  $('target').hidden=false
  $('target').firstElementChild.textContent=s.Title+' · '+s.ID+' · '+s.Count+' episodes'
@@ -265,7 +328,7 @@ function openMatch(s){
 function siteReason(s,x){
  if(!x)return 'Checking what Hongguo publishes for this series…'
  if(x.failed)return 'The Hongguo website could not be checked. No authorized download source is connected.'
- let text='Hongguo publishes no download files for this series.'
+ let text='The public player did not provide a download list.'
  if(x.Reported!=null)text+=' Its website lets guests stream '+x.Reported+' of '+x.Count+' episodes'+(x.Locked?.length?' and locks the rest, starting at episode '+x.Locked[0]+', to its own app.':'.')
  if(x.Protected)text+=' Web playback is protected and DramaDesk does not bypass that.'
  return text
@@ -278,13 +341,14 @@ function renderSeries(){
  if(!s){make('strong','Choose a series');make('span','Open a title in the catalogue, then select Download series.');return}
  make('strong',s.Title)
  const tally=make('div','');tally.className='tally'
- for(const [n,label] of [[s.Count,'in catalogue'],[x?x.Reported??'–':'…','streamable as guest'],[ready?imported.Count:0,'authorized downloads']]){
+ for(const [n,label] of [[s.Count,'in catalogue'],[x?x.Reported??'–':'…','streamable as guest'],[ready?imported.Count:0,'listed downloads']]){
  const cell=make('span','',tally);make('b',n,cell);cell.append(label)
  }
  if(ready){make('span','Your list matches this series ID and episode count. Every file is checked with SHA-256 as it downloads, then merged in episode order. Check the licence shown below.');return}
- make('span','This series cannot be downloaded. No authorized file for '+(s.Count>1?'episodes 1–'+s.Count:'episode 1')+'.').className='problem'
+ make('span','No matching source connected for '+(s.Count>1?'episodes 1–'+s.Count:'episode 1')+'.').className='problem'
  make('span',siteReason(s,x))
  const row=make('div','');row.className='actions'
+ make('button','Check source',row).onclick=()=>{clearTarget();resolveShow(s)}
  make('button','Add authorized list',row).onclick=()=>openMatch(s)
  make('button','Use my own files',row).onclick=()=>{setMode('local');$('folder').focus()}
  const link=make('a','Watch on Hongguo ↗',row)
@@ -294,7 +358,7 @@ function clearTarget(){
  matchShow=null;$('target').hidden=true
  $('report').textContent=''
 }
-$('unlink').onclick=clearTarget
+$('unlink').onclick=()=>{clearTarget();seriesShow=null;setMode('list')}
 function identity(){
  return isWeb()&&($('mode').value!=='series'||seriesReady())?imported?.Identity:null
 }
@@ -485,21 +549,24 @@ function feature(s){
  $('pitch').textContent=s.Intro||s.Tags;$('open').onclick=()=>inspect(s);$('preview').onclick=()=>watch(s.ID,s.Title)
 }
 $('sort').onchange=draw
-$('importList').onclick=async()=>{
- let raw=$('manifest').value.trim()
- if(!raw)return
- $('importList').disabled=true;$('report').textContent='Checking source…'
- try{
- const target=matchShow
- const j=await(await api('series',raw)).json()
- if(matchShow!==target)throw Error('Selection changed. Check the list again.')
- if(target&&(j.Identity?.SeriesID!==target.ID||j.Count!==target.Count))
- throw Error('List rejected. Expected series '+target.ID+' with '+target.Count+' numbered episode IDs and SHA-256 values.')
+function applyList(j,target){
  clearTarget();if(!target)seriesShow=null
  $('subs').value='';$('film').value=j.Title;$('count').value=j.Count;resetPicks()
  setMode(target?'series':'list');showSource(j);$('links').value=j.Links;audit();$('detail').hidden=!target
  if(target)$('detail').href='https://hongguoduanju.com/detail?series_id='+target.ID
  $('manifest').value='';$('report').textContent='Loaded '+j.Count+' links. Verify order and total before queuing.'
+}
+$('importList').onclick=async()=>{
+ let raw=$('manifest').value.trim()
+ if(!raw)return
+ $('importList').disabled=true;$('report').textContent='Checking source…'
+ try{
+ const target=matchShow||($('mode').value==='series'?seriesShow:null),seq=++requestID;$('resolver').textContent=''
+ const j=await(await api('series',raw)).json()
+ if(seq!==requestID||target!==(matchShow||($('mode').value==='series'?seriesShow:null)))throw Error('Selection changed. Check the list again.')
+ if(target&&(j.Identity?.SeriesID!==target.ID||j.Count!==target.Count))
+ throw Error('List rejected. Expected series '+target.ID+' with '+target.Count+' numbered episode IDs and SHA-256 values.')
+ applyList(j,target)
  }catch(e){$('report').textContent=e.message}
  finally{$('importList').disabled=false}
 }

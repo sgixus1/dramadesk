@@ -87,7 +87,7 @@ func install(src, parent string) (string, error) {
 		if e != nil {
 			return "", e
 		}
-		dst = filepath.Join(parent, fmt.Sprintf("DramaDesk-2J-%d", i))
+		dst = filepath.Join(parent, fmt.Sprintf("DramaDesk-2K-%d", i))
 	}
 	return dst, os.Rename(dir, dst)
 }

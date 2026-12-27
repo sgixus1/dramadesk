@@ -417,3 +417,7 @@ Import licensed list, 12 episodes, fresh cache. The process was killed at 3/12 v
 
 F. Other regressions
 import, discovery, guest, navigation, live preview and archive range checks passed. Four-clip landscape export reported Lavc63.24.100 h264_amf, 1920x1080, 4 chapters. Full-length AMF was not repeated in 2J. A copy of the existing user profile opened with the same queue, history, favourites, watch log and output folder in 2I and 2J.
+
+Phase 2K | Windows x64 | 2026-12-28
+Go vet passed. Native test binary beside FFmpeg and ffprobe passed 24 tests. Setup tests passed. New tests use the real archive manifest for ordering, mismatched ID and total rejection, invalid paths, setting persistence and disconnect. HTTPS base validation tested. No live distributor HTTPS directory was available.
+Edge with an isolated APPDATA and launcher-only Go overlay as in 2I: 7722534784567626814 showed 437 total, 3 guest and 0 listed downloads. No connected provider and a connected folder with no matching file both kept export disabled. Loaded undersea-kingdom-1936 from the folder using the standalone ID control. Selected only episode 12. The real remote MP4 downloaded, passed SHA-256 verification and merged. Saved receipt retained number 12 of 12, SHA-256 ffba33360f5580aa561b317c2094f3bf83b43d51cd118d2177975c32ae130812. No page errors. Restart restored the folder setting. Separately checked public 142-episode title 7720137581140118552. Neither Hongguo title was downloaded. The previous full series and AMD runs are historical evidence.

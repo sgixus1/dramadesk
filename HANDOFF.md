@@ -60,3 +60,9 @@ Hongguo status: BLOCKED. No authorized download feed, export API or distributor 
 ### Next-phase prompt
 
 Continue DramaDesk Phase 2K from the verified phase-2j tag on main in D:\AI\DramaDesk. Read HANDOFF.md, README.md, TESTS.txt and PROVENANCE.md and inspect the current installation. Preserve history, settings, guest access, queue and receipts. Full Hongguo downloads remain blocked until a rights holder or the platform supplies an authorized feed. If one is available, verify its rights evidence, series ID, episode IDs, complete count, hashes and real delivery, then connect it to seriesReady in ui.html so Download series needs no manual list. If none is available, report that gate and do not work around it. No thumbnails, mock integrations, emulators, mirroring or access-control bypasses. Verify Windows and cumulative CI before publishing.
+
+## Phase 2K
+
+Start from phase-2k and verify COMMIT.txt. The working copy remains D:\AI\DramaDesk. Preserve the profile, previous installations and history. The installer chooses DramaDesk-2K-N when the base exists. See provider.go, provider_test.go and ui.html for automatic matching via a configured folder or HTTPS directory. Settings live in provider.dat, separate from the queue. Check source retries. Standalone ID lookup uses the declared count, while catalogue lookup requires the catalogue count. The user should not need to type one URL per episode.
+
+Unresolved priority for 2L is actual authorized distribution for 7722534784567626814 and 7720137581140118552. No feed was available in 2K. Do not mark either accepted based on the archive test. Verify permissions, full episode identities, ordering, licensed delivery, restart and combined output when a supported distributor exists. Do not bypass access controls or use thumbnails, emulators or mirroring. Read TESTS.txt and PROVENANCE.md before making claims.

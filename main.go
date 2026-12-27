@@ -515,6 +515,8 @@ func main() {
 			chapters(w, r, queue)
 		case "/receipt":
 			queue.receipt(w, r)
+		case "/provider":
+			providerAPI(w, r, filepath.Join(root, "DramaDesk"))
 		case "/series":
 			importSeries(w, r)
 		case "/queue":
