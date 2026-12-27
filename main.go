@@ -104,6 +104,7 @@ func catalog(b []byte) []Show {
 }
 
 type Job struct {
+	Identity                           *Identity
 	Verify                             bool
 	Checksums                          map[string]string
 	Selected                           []int
@@ -118,6 +119,9 @@ var number = regexp.MustCompile("[0-9]+")
 func sources(j Job) ([]string, error) {
 	if j.Count < 1 || j.Count > 2000 {
 		return nil, fmt.Errorf("Enter the complete episode count (1–2000)")
+	}
+	if j.Identity != nil && strings.TrimSpace(j.Links) == "" {
+		return nil, fmt.Errorf("Manifest links required")
 	}
 	a := make([]string, j.Count)
 	if strings.TrimSpace(j.Links) != "" {
@@ -154,6 +158,9 @@ func sources(j Job) ([]string, error) {
 			a[i-1] = filepath.Join(j.Folder, f.Name())
 		}
 	}
+	if err := j.Identity.validate(a); err != nil {
+		return nil, err
+	}
 	if len(j.Selected) > 0 {
 		var picked []string
 		last := 0
@@ -176,7 +183,7 @@ func sources(j Job) ([]string, error) {
 	}
 	return a, nil
 }
-func tool(ctx context.Context, dir, name string, args ...string) (string, error) {
+func toolCommand(ctx context.Context, dir, name string, args ...string) *exec.Cmd {
 	if runtime.GOOS == "windows" {
 		if name == "powershell" {
 			name = filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
@@ -187,7 +194,10 @@ func tool(ctx context.Context, dir, name string, args ...string) (string, error)
 	c := exec.CommandContext(ctx, name, args...)
 	hide(c)
 	c.Dir = dir
-	b, e := c.Output()
+	return c
+}
+func tool(ctx context.Context, dir, name string, args ...string) (string, error) {
+	b, e := toolCommand(ctx, dir, name, args...).Output()
 	if e != nil {
 		if exit, ok := e.(*exec.ExitError); ok && len(exit.Stderr) > 0 {
 			b = exit.Stderr
@@ -281,6 +291,16 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 		return e
 	}
 	defer os.RemoveAll(d)
+	if j.Identity != nil {
+		cache := j.cache
+		if cache == "" {
+			cache = d
+		}
+		a, e = fetchVerified(ctx, j, a, cache, log)
+		if e != nil {
+			return e
+		}
+	}
 	w, h := "1080", "1920"
 	if j.Wide {
 		w, h = h, w
@@ -314,7 +334,7 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 				return err
 			}
 		}
-		if j.Verify || expected != "" {
+		if j.Identity == nil && (j.Verify || expected != "") {
 			log(fmt.Sprintf("Verifying episode %d", episode))
 			if err := verifyInput(ctx, p, expected, episode, seen); err != nil {
 				return err
@@ -347,7 +367,17 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 		} else {
 			args = append(args, enc...)
 		}
-		if _, e = tool(ctx, d, "ffmpeg", append(args, part)...); e != nil {
+		if j.Original {
+			_, e = tool(ctx, d, "ffmpeg", append(args, part)...)
+		} else {
+			encoder := "CPU"
+			if j.GPU {
+				encoder = "AMD AMF"
+			}
+			label := fmt.Sprintf("%s · %d / %d · Episode %d", encoder, i+1, len(a), episode)
+			e = encodePart(ctx, d, append(args, part), t, label, log)
+		}
+		if e != nil {
 			if j.GPU && !j.Original {
 				return fmt.Errorf("AMF: %v", e)
 			}
@@ -512,6 +542,8 @@ func main() {
 			pl.prepare(w, r)
 		case "/chapters":
 			chapters(w, r, queue)
+		case "/receipt":
+			queue.receipt(w, r)
 		case "/series":
 			importSeries(w, r)
 		case "/queue":
@@ -603,7 +635,7 @@ func main() {
 			}
 			defer busy.Store(false)
 			var j Job
-			if json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&j) != nil {
+			if json.NewDecoder(http.MaxBytesReader(w, r.Body, 10<<20)).Decode(&j) != nil {
 				http.Error(w, "Invalid job", 400)
 				return
 			}

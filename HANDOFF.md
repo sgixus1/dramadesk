@@ -29,3 +29,15 @@ Fixed Windows picker resolution, separated tool diagnostics from JSON output, no
 Next-phase prompt
 
 Continue DramaDesk Phase 2I from the verified phase-2h release commit on main in D:\AI\DramaDesk. Check the current Windows instance and preserve the profile, queue, source and history. Read README.md, TESTS.txt, PROVENANCE.md and HANDOFF.md. Obtain a documented authorized Hongguo series feed or an explicitly licensed distributor manifest. Verify title ID, episode IDs, rights, complete count, order and unique payloads before accepting integration. Test uninterrupted retrieval, real interrupted-range recovery, restart, browser chapter navigation and full-length AMD encoding. Keep public guest playback separate from exports. No thumbnails, mock integrations, emulators, mirroring or access-control workarounds. Run cumulative CI and publish the verified Windows ZIP with evidence and limitations.
+
+## Phase 2I | 2026-12-27
+
+Start from tag phase-2i on main and verify its SHA against the installed COMMIT.txt. This release descends from 178c4b3267f51560d2dd7d1b3686756706a83e69. The repository remains D:\AI\DramaDesk. Setup uses a fresh DramaDesk-2I-N folder when the base folder exists. Preserve the previous directories, history bundle and Windows profile. Close the old window when idle and allow its server to exit before launching a new build.
+
+A strict manifest binds numbered IDs, SHA-256 values and HTTPS sources. Match licensed list compares the series ID and total with the selected catalogue item. The license field is an operator-supplied reference. It is not an authorization service. Public guest pages and the preview remain separate. Do not label the product an automatic Hongguo downloader. See README.md for import instructions, PROVENANCE.md for the source and TESTS.txt for Windows evidence.
+
+The previous staged-cache limitation has been closed for the licensed archive example. Two independent fresh jobs retrieved 12 episodes without manual intervention and produced identical stream-copy outputs. The Edge job also produced the full receipt. Full-length AMF was exercised separately with the previously checked numbered sources. No private account tests or distributor-backed Hongguo acceptance were possible.
+
+### Next-phase prompt
+
+Continue DramaDesk Phase 2J from the verified phase-2i tag on main in D:\AI\DramaDesk. Inspect the current installation, HANDOFF.md, README.md, TESTS.txt and PROVENANCE.md. Preserve history, settings, guest access, queue and saved receipts. Prioritize an authorized Hongguo distributor manifest with independent rights evidence. Verify the series ID, published episode identities, all numbered hashes, real delivery, recovery, receipt and full AMD output. Keep streaming separate from download permission. If no feed is available, report that gate explicitly. No thumbnails, simulated integrations, emulators, mirroring or access-control bypasses. Verify Windows and cumulative CI before publishing.

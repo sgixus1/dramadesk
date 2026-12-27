@@ -23,3 +23,9 @@ Ordered source file names and archive SHA-1 values for this run
 - 10 Atlantis Destroyed.mp4 7041af17617835bad4877709e2682c6601d79e10
 - 11 Flaming Death.mp4 6aaf5ffbf90e02ea7e7f9f3528f30334bb81dfcb
 - 12 Ascent to the Upperworld.mp4 58b3a36a95bf2dd054adca6191dc70db3deeb3da
+
+## Phase 2I
+
+Parent 178c4b3267f51560d2dd7d1b3686756706a83e69. The built-in JSON example references the same Republic Pictures serial and CC BY 4.0 item listed above. Metadata and files came from https://archive.org/metadata/undersea-kingdom-1936 and the archive-listed alternate https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/ . SHA-256 values were computed locally after checking the original downloads against the archive SHA-1 list. The JSON uses the archive identifier and file names as IDs. Entries are presented in reverse order to exercise numerical ordering. No movies, clips or thumbnails are distributed.
+
+Checked the official https://hongguoduanju.com/ catalogue and the three published episode pages for 7722558818290256921 again. Only one distinct embedded public video source was observed. No supported licensed Hongguo media manifest was available for positive full-series acceptance. Matching public metadata to a supplied list is a separate operation from obtaining the list or verifying rights.

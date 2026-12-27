@@ -1,0 +1,80 @@
+{
+  "Title": "Undersea Kingdom (1936)",
+  "Count": 12,
+  "SeriesID": "undersea-kingdom-1936",
+  "LicenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "Episodes": [
+    {
+      "Number": 12,
+      "EpisodeID": "12 Ascent to the Upperworld.mp4",
+      "SHA256": "ffba33360f5580aa561b317c2094f3bf83b43d51cd118d2177975c32ae130812",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/12%20Ascent%20to%20the%20Upperworld.mp4"
+    },
+    {
+      "Number": 11,
+      "EpisodeID": "11 Flaming Death.mp4",
+      "SHA256": "628ea924b827b5650dc055dc46427f296268999502416f9f21406e322aa2aa5d",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/11%20Flaming%20Death.mp4"
+    },
+    {
+      "Number": 10,
+      "EpisodeID": "10 Atlantis Destroyed.mp4",
+      "SHA256": "346921e663ff8f4fefd16055f615b0b62d039e53e2a8a3f90a2558f067007bd6",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/10%20Atlantis%20Destroyed.mp4"
+    },
+    {
+      "Number": 9,
+      "EpisodeID": "09 Death in the Air.mp4",
+      "SHA256": "4991c2f0322b3efa4dc0ca8635544c11b2449dad97fbc993e3d53aedca0af7b8",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/09%20Death%20in%20the%20Air.mp4"
+    },
+    {
+      "Number": 8,
+      "EpisodeID": "08 Into the Metal Tower.mp4",
+      "SHA256": "022bd5226908fe468d0773cb5723a021de33433960b949701eb193215012d68d",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/08%20Into%20the%20Metal%20Tower.mp4"
+    },
+    {
+      "Number": 7,
+      "EpisodeID": "07 The Submarine Trap.mp4",
+      "SHA256": "4590959764b743aad794fb4249443b82b7eed7e532e40bc26ac000ecf415cf10",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/07%20The%20Submarine%20Trap.mp4"
+    },
+    {
+      "Number": 6,
+      "EpisodeID": "06 The Juggernaut Strikes.mp4",
+      "SHA256": "552311b1178e77c8c560e60a2e7acb99fe347e46c44777bb2dfeeab79f07f4cd",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/06%20The%20Juggernaut%20Strikes.mp4"
+    },
+    {
+      "Number": 5,
+      "EpisodeID": "05 Prisoners of Atlantis.mp4",
+      "SHA256": "8722bf0169182fbf796397ea5c1d2004dfff494bb12cd1292316113b1d53c727",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/05%20Prisoners%20of%20Atlantis.mp4"
+    },
+    {
+      "Number": 4,
+      "EpisodeID": "04 Revenge of the Volkites.mp4",
+      "SHA256": "27c05da914562e038147bb011288f1e34ddd110636079757a2d877d38562e9b3",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/04%20Revenge%20of%20the%20Volkites.mp4"
+    },
+    {
+      "Number": 3,
+      "EpisodeID": "03 Arena of Death.mp4",
+      "SHA256": "fab3841b361380a3fa89298e107d8a54f9c02c07b1d203dc529c4aaaad86e8f5",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/03%20Arena%20of%20Death.mp4"
+    },
+    {
+      "Number": 2,
+      "EpisodeID": "02 The Undersea City.mp4",
+      "SHA256": "d896c76add6fccaed9b70b8b35e77ebefab4b37b1f1dfcde30759794475f90bf",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/02%20The%20Undersea%20City.mp4"
+    },
+    {
+      "Number": 1,
+      "EpisodeID": "01 Beneath the Ocean Floor.mp4",
+      "SHA256": "fbb49359672b4f5ffc853af415dae4a8c4e045597fdb2ed2a725c47f549b8feb",
+      "URL": "https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/01%20Beneath%20the%20Ocean%20Floor.mp4"
+    }
+  ]
+}

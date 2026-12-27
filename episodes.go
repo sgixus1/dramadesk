@@ -110,7 +110,7 @@ type playlist struct {
 
 func (p *playlist) prepare(w http.ResponseWriter, r *http.Request) {
 	var j Job
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20)).Decode(&j) != nil {
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 10<<20)).Decode(&j) != nil {
 		http.Error(w, "Invalid playlist", 400)
 		return
 	}

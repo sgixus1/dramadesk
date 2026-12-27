@@ -26,7 +26,7 @@ func verifyInput(ctx context.Context, path, expected string, number int, seen ma
 		}
 		n, err := f.Read(buf)
 		digest.Write(buf[:n])
-		if expected != "" {
+		if len(expected) == 40 {
 			archive.Write(buf[:n])
 		}
 		if err == io.EOF {
@@ -36,7 +36,11 @@ func verifyInput(ctx context.Context, path, expected string, number int, seen ma
 			return err
 		}
 	}
-	if expected != "" && fmt.Sprintf("%x", archive.Sum(nil)) != expected {
+	actual := digest.Sum(nil)
+	if len(expected) == 40 {
+		actual = archive.Sum(nil)
+	}
+	if expected != "" && fmt.Sprintf("%x", actual) != expected {
 		return fmt.Errorf("Episode %d differs from the published checksum. Refresh the source list", number)
 	}
 	key := string(digest.Sum(nil))

@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -16,6 +15,8 @@ import (
 )
 
 type entry struct {
+	Receipt                          *Receipt `json:",omitempty"`
+	HasReceipt                       bool
 	ID, Title, Status, Message, Date string
 	Task                             *Job
 }
@@ -126,6 +127,7 @@ func (q *manager) start() {
 				switch {
 				case e == nil:
 					j.Status = "Saved"
+					j.Receipt = job.receipt()
 				case j.Status == "Cancelling":
 					j.Status = "Cancelled"
 					j.Message = ""
@@ -230,7 +232,7 @@ func (q *manager) serve(w http.ResponseWriter, r *http.Request, photos map[strin
 		Job    Job
 		Show   Show
 	}
-	if r.ContentLength != 0 && json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&req) != nil {
+	if r.ContentLength != 0 && json.NewDecoder(http.MaxBytesReader(w, r.Body, 10<<20)).Decode(&req) != nil {
 		http.Error(w, "Invalid request", 400)
 		return
 	}
@@ -247,6 +249,8 @@ func (q *manager) serve(w http.ResponseWriter, r *http.Request, photos map[strin
 	for _, x := range q.Jobs {
 		v := *x
 		v.Task = nil
+		v.HasReceipt = v.Receipt != nil
+		v.Receipt = nil
 		jobs = append(jobs, v)
 	}
 	var stars any

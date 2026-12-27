@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -95,11 +96,12 @@ func media(w http.ResponseWriter, r *http.Request, name string, q *manager) {
 }
 
 type seriesList struct {
-	Title    string
-	Count    int
-	Episodes []struct {
-		Number int
-		URL    string
+	SeriesID, LicenseURL string
+	Title                string
+	Count                int
+	Episodes             []struct {
+		Number                 int
+		EpisodeID, SHA256, URL string
 	}
 }
 
@@ -125,13 +127,35 @@ func readSeries(raw []byte) (Job, error) {
 		links[ep.Number-1] = ep.URL
 		seen[ep.URL] = true
 	}
-	return Job{Title: m.Title, Count: m.Count, Links: strings.Join(links, "\n")}, nil
+	j := Job{Title: m.Title, Count: m.Count, Links: strings.Join(links, "\n")}
+	strict := m.SeriesID != "" || m.LicenseURL != ""
+	for _, ep := range m.Episodes {
+		strict = strict || ep.EpisodeID != "" || ep.SHA256 != ""
+	}
+	if strict {
+		id := &Identity{SeriesID: m.SeriesID, LicenseURL: m.LicenseURL, Parts: make([]Part, m.Count)}
+		for _, ep := range m.Episodes {
+			id.Parts[ep.Number-1] = Part{ep.EpisodeID, ep.URL, strings.ToLower(ep.SHA256)}
+		}
+		if err := id.validate(links); err != nil {
+			return Job{}, err
+		}
+		j.Identity = id
+	}
+	return j, nil
 }
+
+//go:embed undersea.json
+var undersea []byte
+
 func importSeries(w http.ResponseWriter, r *http.Request) {
 	b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 3<<20))
 	if e != nil {
 		http.Error(w, "List exceeds 3 MiB", 400)
 		return
+	}
+	if string(b) == "archive:undersea-kingdom-1936" {
+		b = undersea
 	}
 	if validLink(string(b)) {
 		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
