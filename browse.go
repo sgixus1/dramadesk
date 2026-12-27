@@ -89,11 +89,22 @@ func mergePages(pages [][]Show) []Show {
 	})
 	return out
 }
-func browse(ctx context.Context) ([]Show, string) {
+func browse(ctx context.Context, num int) ([]Show, string) {
 	paths := []string{"", "category/real-drama", "category/ai-drama", "category/comic-drama", "rank/hot-drama"}
+	if num > 1 {
+		paths = paths[:4]
+		paths[0] = ""
+		for i := 1; i <= 3; i++ {
+			paths[i] += fmt.Sprintf("?page=%d", num)
+		}
+	}
 	pages := make([][]Show, len(paths))
 	done := make(chan int, len(paths))
 	for i, path := range paths {
+		if num > 1 && i == 0 {
+			done <- 0
+			continue
+		}
 		go func() { pages[i] = fetchPage(ctx, path); done <- i }()
 	}
 	n := 0
@@ -102,5 +113,9 @@ func browse(ctx context.Context) ([]Show, string) {
 			n++
 		}
 	}
-	return mergePages(pages), fmt.Sprintf("%d/%d", n, len(paths))
+	size := len(paths)
+	if num > 1 {
+		size--
+	}
+	return mergePages(pages), fmt.Sprintf("%d/%d", n, size)
 }

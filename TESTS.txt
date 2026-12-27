@@ -61,3 +61,38 @@ Hot 20
 一品布衣5：入蜀篇 99 episodes · 9.1 / 10 · Hot #18 · Live action Hongguo reports 3 of 99 episodes accessible. This is not a download count. 102
 Saved /tmp/result/Phase2Bfinal.mp4 []
 50 decoded video frames match input sequence
+Phase 2C Linux race tests, controlled HTTPS, and live Chromium test
+=== RUN   TestMergeCatalog
+--- PASS: TestMergeCatalog (0.00s)
+=== RUN   TestCompile
+    main_test.go:32: Encoding 1 / 2
+    main_test.go:32: Encoding 2 / 2
+    main_test.go:32: Merging and checking duration…
+    main_test.go:32: Saved  /tmp/TestCompile391129389/001/out/电影.mp4
+    main_test.go:45: Checking original streams 1 / 2
+    main_test.go:45: Checking original streams 2 / 2
+    main_test.go:45: Merging and checking duration…
+    main_test.go:45: Saved  /tmp/TestCompile391129389/001/out/Original.mp4
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: AMD encoding failed. Restarting all episodes on CPU.
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: Downloading 2 / 2
+    main_test.go:57: Encoding 2 / 2
+    main_test.go:57: Merging and checking duration…
+    main_test.go:57: Saved  /tmp/TestCompile391129389/001/out/Wide.mp4
+--- PASS: TestCompile (10.05s)
+=== RUN   TestCatalog
+--- PASS: TestCatalog (0.00s)
+=== RUN   TestQueueRecovery
+    queue_test.go:94: HTTPS requests for episodes 1 and 2 after restart: 1 2
+--- PASS: TestQueueRecovery (4.20s)
+PASS
+ok  	dramadesk	15.289s
+72 of 72 titles · Page 1 · 5/5 feeds loaded
+144 of 144 titles · Page 2 · 3/3 feeds loaded
+废土黑作坊：从造一级弹开始第四季 Hongguo reports 3 of 124 episodes accessible. This is not a download count.
+Phase2C · SavedSaved  /tmp/tmp4n0ty6vf/Phase2C.mp4Remove record
+72 of 72 titles · Page 1 · 5/5 feeds loaded
+Restored favourite and history. Browser errors: []

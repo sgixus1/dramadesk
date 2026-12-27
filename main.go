@@ -104,6 +104,7 @@ func catalog(b []byte) []Show {
 }
 
 type Job struct {
+	cache                              string
 	Title, Folder, Links, Output, Subs string
 	Count                              int
 	Original, Wide, GPU                bool
@@ -253,24 +254,14 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 	for i, p := range a {
 		if strings.HasPrefix(p, "https://") {
 			log(fmt.Sprintf("Downloading %d / %d", i+1, len(a)))
-			r, err := get(ctx, p)
-			if err != nil {
-				return fmt.Errorf("Episode %d download failed. Check the direct URL or its expiry", i+1)
+			cache := j.cache
+			if cache == "" {
+				cache = d
 			}
-			p = filepath.Join(d, "source.mp4")
-			f, err := os.Create(p)
-			if err != nil {
-				r.Close()
-				return err
-			}
-			_, err = io.Copy(f, r)
-			r.Close()
-			ce := f.Close()
+			var err error
+			p, err = download(ctx, cache, p, i+1, log)
 			if err != nil {
 				return err
-			}
-			if ce != nil {
-				return ce
 			}
 		}
 		if j.Original {
@@ -348,6 +339,14 @@ func main() {
 	origin := "http://" + l.Addr().String()
 	url := origin + "/#" + token
 	home, _ := os.UserHomeDir()
+	root, e := os.UserConfigDir()
+	if e != nil {
+		panic(e)
+	}
+	url, owner, e := session(filepath.Join(root, "DramaDesk"), url)
+	if e != nil {
+		panic(e)
+	}
 	last.Store(time.Now().Unix())
 	go func() {
 		for {
@@ -366,8 +365,18 @@ func main() {
 	} else {
 		fmt.Println(url)
 	}
+	if !owner {
+		return
+	}
+	queue, loadErr := openManager(filepath.Join(root, "DramaDesk"))
 	var covers atomic.Value
-	covers.Store(map[string]string{})
+	savedCovers := map[string]string{}
+	if queue != nil {
+		for id, s := range queue.Stars {
+			savedCovers[id] = s.Cover
+		}
+	}
+	covers.Store(savedCovers)
 	http.Serve(l, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != l.Addr().String() {
 			http.Error(w, "host", 403)
@@ -406,6 +415,12 @@ func main() {
 		}
 		last.Store(time.Now().Unix())
 		switch r.URL.Path {
+		case "/queue":
+			if loadErr != nil {
+				http.Error(w, "Cannot open saved queue. Original state preserved.", 500)
+				return
+			}
+			queue.serve(w, r, covers.Load().(map[string]string))
 		case "/ping":
 			fmt.Fprint(w, filepath.Join(home, "Videos", "DramaDesk"))
 		case "/details":
@@ -422,13 +437,27 @@ func main() {
 			}
 			http.Error(w, "No additional details", 404)
 		case "/catalog":
-			shows, feeds := browse(r.Context())
+			num, _ := strconv.Atoi(r.URL.Query().Get("page"))
+			if num < 1 || num > 34 {
+				num = 1
+			}
+			shows, feeds := browse(r.Context(), num)
 			w.Header().Set("X-Feeds", feeds)
 			if len(shows) == 0 {
 				http.Error(w, "No catalogue pages available", 502)
 				return
 			}
 			urls := map[string]string{}
+			for id, u := range covers.Load().(map[string]string) {
+				urls[id] = u
+			}
+			if queue != nil {
+				queue.Lock()
+				for id, star := range queue.Stars {
+					urls[id] = star.Cover
+				}
+				queue.Unlock()
+			}
 			for i, s := range shows {
 				if strings.HasPrefix(s.Cover, "https://") {
 					urls[s.ID] = s.Cover
