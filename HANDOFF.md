@@ -1,0 +1,2 @@
+Current scope: Windows x64 cross-build, live homepage metadata and artwork, local and direct HTTPS media input, FFmpeg compilation. Test host Linux. No native Windows, Singapore network or physical AMF acceptance. No GitHub remote configured.
+Outstanding: verify the complete Windows workflow and signed or otherwise explicitly provided distribution media feed. Catalogue IDs by themselves are not downloadable video URLs. Do not mark full-series integration accepted without a complete real-series export and episode identity verification.

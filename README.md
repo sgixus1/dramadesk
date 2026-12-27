@@ -1,0 +1,15 @@
+# DramaDesk · Windows x64
+Extract the entire ZIP to a writable folder. Keep all three executables together. Launch DramaDesk.exe with Microsoft Edge installed. It opens Edge in app mode using an ephemeral loopback-only Go process. Close the window to stop work. After 90 seconds without activity the idle process exits. Reopen the EXE if a suspended window loses its session. Executables are not signed by this project.
+
+Browse the featured Hongguo homepage selection or enter a film title and episode count manually. Search and genre filtering apply to loaded titles only. Choosing a poster fills metadata and links to the public detail page. It does not supply media. Catalogue and artwork require network access and may be restricted by region. No Android login, offline cache extraction, playback decryption, automatic full-series retrieval, thumbnail generation or upload.
+
+Use either a dedicated folder containing 001.mp4 through N.mp4 (the last number before the extension is used) or one direct HTTPS MP4 link per line in playback order. Use trusted files and URLs only. Every episode needs video and audio. Links are processed in order and the episode identity cannot be inferred from their content. The program doesn't detect different URLs containing identical footage. Downloads are temporary. Failed jobs need to be restarted. Keep enough free disk space for twice the expected output plus the largest input. Do not close the window while exporting.
+
+Choose portrait or landscape. Both re-encode to 30 fps H.264 with black padding and stereo AAC. Optional SRT must be a single UTF-8 timeline covering the film. It becomes a selectable subtitle track. AMD AMF requires compatible drivers and FFmpeg support. If unavailable, uncheck AMD and retry. Default CPU encoding can take considerable time. Test a short export first. Keep your originals.
+
+## Build and provenance
+Original Go source and embedded HTML in source/. Go 1.24.4, standard library only. Linux tests require FFmpeg and ffprobe on PATH. Run go test -v. Build from source/ in Windows PowerShell with
+    go build -trimpath -ldflags="-s -w -H windowsgui" -o ../DramaDesk.exe .
+Public catalogue from https://hongguoduanju.com/ via embedded metadata. No third-party downloader source included.
+FFmpeg and ffprobe from Gyan 9.1 essentials https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+Original archive SHA256 b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd verified against publisher. See LICENSE for bundled FFmpeg GPL. Upstream sources https://ffmpeg.org/releases/ and build information https://www.gyan.dev/ffmpeg/builds/ . Do not redistribute without satisfying applicable source obligations.
