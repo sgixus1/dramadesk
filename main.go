@@ -104,6 +104,7 @@ func catalog(b []byte) []Show {
 }
 
 type Job struct {
+	Selected                           []int
 	cache                              string
 	Title, Folder, Links, Output, Subs string
 	Count                              int
@@ -150,6 +151,21 @@ func sources(j Job) ([]string, error) {
 			}
 			a[i-1] = filepath.Join(j.Folder, f.Name())
 		}
+	}
+	if len(j.Selected) > 0 {
+		var picked []string
+		last := 0
+		for _, n := range j.Selected {
+			if n <= last || n > j.Count || a[n-1] == "" {
+				return nil, fmt.Errorf("Invalid or missing episode %d", n)
+			}
+			picked = append(picked, a[n-1])
+			last = n
+		}
+		if len(picked) != j.Count && j.Subs != "" {
+			return nil, fmt.Errorf("Remove full-film subtitles for a partial export")
+		}
+		return picked, nil
 	}
 	for i, s := range a {
 		if s == "" {
@@ -383,10 +399,14 @@ func main() {
 			return
 		}
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self'; media-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
 		if r.URL.Path == "/" {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Write(page)
+			return
+		}
+		if prefix := "/watch/" + token + "/"; strings.HasPrefix(r.URL.Path, prefix) && r.Method == "GET" {
+			media(w, r, strings.TrimPrefix(r.URL.Path, prefix), queue)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/poster/"+token+"/") {
@@ -415,6 +435,8 @@ func main() {
 		}
 		last.Store(time.Now().Unix())
 		switch r.URL.Path {
+		case "/series":
+			importSeries(w, r)
 		case "/queue":
 			if loadErr != nil {
 				http.Error(w, "Cannot open saved queue. Original state preserved.", 500)

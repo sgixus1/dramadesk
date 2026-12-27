@@ -4,11 +4,14 @@
 dialog{width:min(730px,94vw);background:#202126;color:#fff;border:1px solid #42444c;border-radius:18px;padding:24px}dialog::backdrop{background:#070809cc}#art{width:32%;border-radius:10px;align-self:start}#bio{color:#eee;line-height:1.8}#metrics,#topics{color:#ffa194}#use{background:#ff7969;color:#181112;font-weight:600}#kind{margin-top:12px}#sheet .row{flex-wrap:wrap}#sheet h2{overflow-wrap:anywhere}#sheet article{flex:1;min-width:190px}#close{float:right}#grid .card small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
 header{flex-wrap:wrap}header button{margin-left:0}#saved{margin-left:auto}#more{display:block;margin:26px auto}#more[hidden]{display:none}#work{border-top:1px solid #383942;margin-top:18px;padding-top:16px}#warning{color:#ffb7a7;overflow-wrap:anywhere}.job{padding:12px 0;border-bottom:1px solid #33343c;overflow-wrap:anywhere}.job button{font-size:13px;margin-right:6px;padding:6px 11px}.job p{margin:6px 0;color:#d3d4db}#pending:empty:before{content:'No active exports';color:#aaa;font-size:13px}#history:empty:before{content:'No completed exports yet';color:#aaa;font-size:13px}#grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.card{position:relative}.card:hover img{filter:brightness(1.1)}.badge{position:absolute;top:8px;left:8px;padding:4px 8px;border-radius:6px;background:#17181be8;color:white;font-weight:600}#fav{color:#ff9488}aside{position:static}#kind{max-width:270px}#work summary{color:#f1bcac}#sheet h2{margin-right:35px}@media(max-width:560px){header small{display:none}header{gap:5px}header button{font-size:12px;padding:6px}#grid{grid-template-columns:repeat(2,1fr)}}
+#spot:not([hidden]){display:flex;align-items:center;gap:24px;margin:14px 0 22px;background:#202328;border-radius:16px;overflow:hidden;padding-right:20px}#cover{width:32%;max-width:185px;aspect-ratio:2/3;object-fit:cover}#pitch{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#featured{font-size:clamp(20px,2vw,32px);line-height:1.2;margin:9px 0}#kicker{color:#ffa693;letter-spacing:1px}#preview,#inline{background:#ff806e;color:#221714;font-weight:650}#sort,#kind{width:46%;max-width:240px}#screen{width:min(88vw,880px);padding:14px;background:#16171a}video{display:block;width:100%;height:68vh;background:black;border-radius:8px}#now{flex:1}#screen .row{margin-bottom:10px}#parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;max-height:206px;overflow:auto;margin:8px 0}#parts button{padding:7px 2px;font-size:13px}#parts [aria-pressed=true]{border-color:#e89785;background:#4d302e}#chooser,#importer{margin:12px 0}#importer textarea{margin:8px 0}.job progress{accent-color:#ff806e;width:100%}.card img{transition:filter .2s}.card:hover img,.active img{border:none;outline:2px solid #ff7867;outline-offset:-2px}#grid .badge{color:white}#spot .row{flex-wrap:wrap}@media(max-width:1000px){#pitch{display:none}#spot:not([hidden]){gap:10px;padding-right:8px}#spot button{padding:6px;font-size:13px}}@media(max-width:820px){main{flex-direction:column}#spot:not([hidden]){min-height:180px}#spot article{padding:10px 0}}
 </style>
 <header><b>▶</b><strong>DramaDesk</strong><small>红果短剧</small><button id=saved>♥ Favourites</button><button id=jobs>Queue</button><button id=refresh>Refresh catalogue</button></header>
-<main><section><h1>Browse dramas</h1><nav><input id=query placeholder="Title, actor, genre, plot or ID"><select id=genre><option value="">All genres</option></select></nav><select aria-label="Collection" id=kind><option value="">All collections</option><option>Favourites</option><option>Hot</option><option>Featured</option><option>Live action</option><option>AI drama</option><option>Motion comics</option></select><p id=info></p><div id=grid></div><button id=more>Load page 2</button></section>
+<main><section><div id=spot hidden><img id=cover><article><small id=kicker></small><h1 id=featured></h1><p id=pitch></p><div class=row><button id=preview>▶ Preview</button><button id=open>Details</button></div></article></div><nav><input id=query placeholder="Title, actor, genre, plot or ID"><select id=genre><option value="">All genres</option></select></nav><select aria-label="Collection" id=kind><option value="">All collections</option><option>Favourites</option><option>Hot</option><option>Featured</option><option>Live action</option><option>AI drama</option><option>Motion comics</option></select> <select id=sort aria-label="Sort"><option>Catalogue order</option><option>Highest rated</option><option>Shortest series</option><option>Longest series</option><option>Title A–Z</option></select><p id=info></p><div id=grid></div><button id=more>Load page 2</button></section>
 <aside><h2>Compile a film</h2><small>Posters provide metadata only. Supply the complete episodes below.</small>
 <div class=row><div style="flex:1"><label for=film>Film title</label><input id=film placeholder="Title"></div><div style="width:80px"><label for=count>Episodes</label><input id=count type=number min=1 max=2000></div></div><p><a id=detail hidden target=_blank rel=noreferrer>View on Hongguo ↗</a></p>
+<details id=importer><summary>Import complete series</summary><textarea id=manifest rows=3 placeholder="HTTPS list URL or JSON from your distributor"></textarea><button id=importList>Check & load episodes</button><p id=report role=status></p></details>
+<details id=chooser hidden><summary id=howmany></summary><p>Choose episodes from your files or full link list. Partial exports use a separate filename.</p><button id=all>All</button> <button id=none>Clear</button><div id=parts></div></details>
 <select id=mode><option>Numbered MP4 folder</option><option>Direct HTTPS downloads</option></select>
 <div id=local><label>Episode folder · 001.mp4, 002.mp4 …</label><div class=row><input id=folder><button onclick="pick('folder')">Browse</button></div></div>
 <textarea hidden id=links rows=5 placeholder="Paste one direct MP4 URL per line in episode order. No watch pages."></textarea>
@@ -16,7 +19,7 @@ header{flex-wrap:wrap}header button{margin-left:0}#saved{margin-left:auto}#more{
 <label>Frame size · fit without cropping</label><select id=shape><option>Original · lossless stream copy</option><option>Portrait · 1080 × 1920</option><option>Landscape · 1920 × 1080</option></select>
 <details><summary>Encoding & subtitles</summary><label><input id=gpu type=checkbox> AMD hardware encoding (AMF)</label><label>Optional full-film UTF-8 SRT path</label><input id=subs></details>
 <button id=start>Merge to MP4</button><p id=warning role=alert></p><div id=work><strong>Export queue</strong><div id=pending aria-live=polite></div><details><summary>Export history</summary><div id=history></div></details></div></aside></main>
-<dialog id=sheet><div class=row><img id=art><article><button id=close aria-label="Close" onclick="$('sheet').close()">×</button><h2 id=name></h2><p id=metrics></p><p id=topics></p><p id=bio></p><p id=cast></p><p id=access></p><div class=row><button id=fav>♡ Save</button><button id=use >Use for export</button><a id=play target=_blank rel=noreferrer>Official player ↗</a></div><p>Export requires your own files or direct MP4 links.</p></article></div></dialog><script>
+<dialog id=screen><div class=row><strong id=now></strong><button onclick="$('screen').close()">Close</button></div><video controls controlslist="nodownload" playsinline id=video></video><small id=notice role=status></small></dialog><dialog id=sheet><div class=row><img id=art><article><button id=close aria-label="Close" onclick="$('sheet').close()">×</button><h2 id=name></h2><p id=metrics></p><p id=topics></p><p id=bio></p><p id=cast></p><p id=access></p><div class=row><button id=inline>▶ Preview</button><button id=fav>♡ Save</button><button id=use >Use for export</button><a id=play target=_blank rel=noreferrer>Official player ↗</a></div><p>Export requires your own files or direct MP4 links.</p></article></div></dialog><script>
 const $=id=>document.getElementById(id),key=location.hash.slice(1),api=async(path,body,signal)=>{let r=await fetch('/'+path,{method:'POST',headers:{'X-Key':key},body,signal});if(!r.ok)throw Error(await r.text());return r}
 let shows=[],chosen=''
 async function pick(id){let s=await(await api('pick')).text();if(s)$(id).value=s}
@@ -30,8 +33,8 @@ function renderDetails(s){
  $('topics').textContent=s.Tags
 }
 async function inspect(s){
- const seq=++selection;chosen=s.ID;favLabel();$('fav').onclick=()=>syncQueue({Op:"star",Show:s})
- $('use').onclick=()=>{ $('film').value=s.Title;$('count').value=s.Count;$('detail').hidden=false;$('detail').href='https://hongguoduanju.com/detail?series_id='+s.ID
+ const seq=++selection;chosen=s.ID;$('inline').onclick=()=>watch(s.ID,s.Title);favLabel();$('fav').onclick=()=>syncQueue({Op:"star",Show:s})
+ $('use').onclick=()=>{ $('film').value=s.Title;$('count').value=s.Count;resetPicks();$('links').value='';$('folder').value='';$('subs').value='';$('detail').hidden=false;$('detail').href='https://hongguoduanju.com/detail?series_id='+s.ID
  $('sheet').close();$('film').focus()}
  $('play').href='https://hongguoduanju.com/player/'+s.ID
  $('name').textContent=s.Title;$('art').src=s.Cover;$('art').alt=s.Title;renderDetails(s)
@@ -52,6 +55,7 @@ let list=base.filter(s=>{
  let text=normalize([s.Title,s.ID,s.Tags,s.Intro,...(s.Cast||[])].join(' '))
  return terms.every(t=>text.includes(t))&&(!$('genre').value||s.Tags.split(' · ').includes($('genre').value))&&(!kind||kind==='Favourites'||(kind==='Hot'?s.Rank>0:kind==='Featured'?s.Featured:s.Kind===kind))
 })
+let order=$('sort').selectedIndex;if(order)list.sort((a,b)=>[0,b.Rating-a.Rating,a.Count-b.Count,b.Count-a.Count,a.Title.localeCompare(b.Title,'zh')][order]);feature(list[0])
 $('grid').replaceChildren();$('info').textContent=list.length+' of '+base.length+' titles · '+feeds+' feeds loaded'+(list.length?'':' · Try clearing the filters')
 for(let s of list){let c=document.createElement('button');c.className='card'+(s.ID===chosen?' active':'');let i=new Image();i.loading='lazy';i.alt=s.Title;if(s.Cover.startsWith('/poster/'))i.src=s.Cover;let t=document.createElement('strong');t.textContent=s.Title;c.title=s.Title;let m=document.createElement('small');m.textContent=(s.Rank?'#'+s.Rank+' · ':'')+s.Count+' 集  ·  '+s.Tags.split(' · ')[0];c.append(i,t,m);if(stars[s.ID]||s.Rank){let b=document.createElement('small');b.className='badge';b.textContent=(stars[s.ID]?'♥ ':'')+(s.Rank?'HOT '+s.Rank:'');c.append(b)}c.dataset.id=s.ID;c.onclick=()=>inspect(s);$('grid').append(c)}}
 let stars={},pageNo=1,serial=0,lastView=''
@@ -74,6 +78,9 @@ async function syncQueue(data,include=false){
  box.className='job';name.textContent=j.Title+' · '+j.Status
  line.textContent=j.Message||new Date(j.Date).toLocaleString();box.append(name,line,controls)
  function button(text,op){let b=document.createElement('button');b.textContent=text;b.onclick=()=>syncQueue({Op:op,ID:j.ID});controls.append(b)}
+ let progress=(j.Message||'').match(/(\d+) \/ (\d+)/)
+ if(progress){let bar=document.createElement('progress');bar.max=Number(progress[2]);bar.value=Number(progress[1])-1;bar.title='Completed episodes';box.insertBefore(bar,controls)}
+ if(j.Status==='Saved'){let play=document.createElement('button');play.textContent='▶ Play';play.onclick=()=>watch('saved/'+j.ID,j.Title);controls.append(play)}
  if(['Saved','Cancelled'].includes(j.Status)){button('Remove record','remove');$('history').prepend(box)}
  else{
  if(['Running','Queued'].includes(j.Status))button('Pause','pause')
@@ -113,13 +120,60 @@ $('saved').onclick=()=>{$('kind').value='Favourites';$('query').value=$('genre')
 $('jobs').onclick=()=>$('work').scrollIntoView({behavior:'smooth'})
 $('start').onclick=async()=>{
  let web=$('mode').selectedIndex===1
- if(web&&!$('links').value.trim()){$('warning').textContent='Paste one direct link per episode.';return}
+ if(!picks.size){$('warning').textContent='Enter a count and select episodes.';return}
+ const subset=picks.size!==Number($('count').value)
+  if(web&&!$('links').value.trim()){$('warning').textContent='Paste one direct link per episode.';return}
  $('start').disabled=true;$('warning').textContent=''
- try{await syncQueue({Op:'add',Job:{Title:$('film').value.trim(),Count:Number($('count').value),Folder:web?'':$('folder').value,Output:$('output').value,Links:web?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}})}
+ try{await syncQueue({Op:'add',Job:{Selected:subset?[...picks].sort((a,b)=>a-b):[],Title:$('film').value.trim(),Count:Number($('count').value),Folder:web?'':$('folder').value,Output:$('output').value,Links:web?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}})}
  finally{$('start').disabled=false}
 }
 $('mode').onchange=()=>{let web=$('mode').selectedIndex===1;$('local').hidden=web;$('links').hidden=!web;$('start').textContent=web?'Queue download & merge':'Queue MP4 export'}
 $('mode').onchange()
+let picks=new Set(),spotID=''
+function resetPicks(){
+ const n=Number($('count').value);$('chooser').hidden=!(Number.isInteger(n)&&n>0&&n<=2000)
+ picks=new Set();$('parts').replaceChildren()
+ if($('chooser').hidden)return
+ for(let i=1;i<=n;i++){
+ let b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed','true');picks.add(i)
+ b.onclick=()=>{if(picks.has(i))picks.delete(i);else picks.add(i);b.setAttribute('aria-pressed',String(picks.has(i)));countPicks()}
+ $('parts').append(b)
+ }
+ countPicks()
+}
+function countPicks(){$('howmany').textContent=picks.size+' of '+$('count').value+' episodes selected'}
+$('count').oninput=resetPicks;$('all').onclick=resetPicks
+$('none').onclick=()=>{picks.clear();for(let b of $('parts').children)b.setAttribute('aria-pressed','false');countPicks()}
+function watch(id,title){
+ let v=$('video');$('now').textContent=title;$('notice').textContent='Loading video…'
+ $('screen').showModal()
+ v.onplaying=()=>$('notice').textContent=''
+ v.onerror=()=>$('notice').textContent='Playback unavailable. Check the official player or local file.'
+ v.src='/watch/'+key+'/'+id
+ v.play().catch(()=>{if(!v.error)$('notice').textContent='Press Play to start.'})
+}
+$('screen').onclose=()=>{let v=$('video');v.pause();v.onerror=null;v.removeAttribute('src');v.load()}
+function feature(s){
+ $('spot').hidden=!s
+ if(!s||spotID===s.ID)return
+ spotID=s.ID;$('cover').src=s.Cover;$('cover').alt=s.Title;$('featured').textContent=s.Title
+ $('kicker').textContent=(s.Rank?'HOT  /  '+s.Rank:'HONGGUO')+'   ·   '+s.Count+' 集'+(s.Rating?'   ·   ★ '+s.Rating:'')
+ $('pitch').textContent=s.Intro||s.Tags;$('open').onclick=()=>inspect(s);$('preview').onclick=()=>watch(s.ID,s.Title)
+}
+$('sort').onchange=draw
+$('importList').onclick=async()=>{
+ let raw=$('manifest').value.trim()
+ if(!raw)return
+ $('importList').disabled=true
+ try{
+ const j=await(await api('series',raw)).json()
+ $('film').value=j.Title;$('count').value=j.Count;resetPicks()
+ $('mode').selectedIndex=1;$('mode').onchange();$('links').value=j.Links;$('detail').hidden=true
+ $('manifest').value='';$('report').textContent='Loaded '+j.Count+' numbered links. Review before queuing.'
+ }catch(e){$('report').textContent=e.message}
+ finally{$('importList').disabled=false}
+}
+
 syncQueue(null,true);setInterval(()=>syncQueue(),1600)
 $('shape').onchange=()=>{$('gpu').disabled=$('shape').selectedIndex===0};$('shape').onchange()
 api('ping').then(r=>r.text()).then(s=>$('output').value=s);setInterval(()=>api('ping'),20000);load()

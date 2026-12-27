@@ -157,6 +157,13 @@ func (q *manager) change(op, id string, j Job, s Show) error {
 		if strings.TrimSpace(j.Title) == "" || !filepath.IsAbs(j.Output) {
 			return fmt.Errorf("Enter title and absolute output folder")
 		}
+		if n := len(j.Selected); n > 0 && n < j.Count {
+			label := strings.Trim(strings.Join(strings.Fields(fmt.Sprint(j.Selected)), ","), "[]")
+			if len(label) > 50 {
+				label = fmt.Sprintf("%d-%d, %d selected", j.Selected[0], j.Selected[n-1], n)
+			}
+			j.Title += " [EP " + label + "]"
+		}
 		for _, x := range q.Jobs {
 			if x.Task != nil && strings.EqualFold(filepath.Join(x.Task.Output, x.Title), filepath.Join(j.Output, j.Title)) {
 				return fmt.Errorf("This export is already in the queue")
@@ -269,7 +276,7 @@ func download(ctx context.Context, d, url string, i int, log func(string)) (stri
 		return "", e
 	}
 	defer os.Remove(tmp)
-	_, e = io.Copy(f, r)
+	_, e = io.Copy(f, io.TeeReader(r, &meter{start: time.Now(), episode: i, log: log}))
 	ce := f.Close()
 	if e != nil {
 		return "", e

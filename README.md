@@ -1,7 +1,7 @@
 # DramaDesk · Windows x64
 Extract the entire ZIP to a writable folder. Keep all three executables together. Launch DramaDesk.exe with Microsoft Edge installed. It opens Edge in app mode using an ephemeral loopback-only Go process. Use Pause or Cancel before closing the window if you want to stop work. Queued exports continue while the background process runs. After 90 seconds without activity the idle process exits. Reopen the EXE if a suspended window loses its session. Executables are not signed by this project.
 
-Browse the combined Hongguo collections or enter a film title and episode count manually. Search and genre filtering apply to loaded titles only. Choosing a poster opens details and links to the public player. Use for export fills the title and count. It does not supply media. Catalogue and artwork require network access and may be restricted by region. No Android login, offline cache extraction, playback decryption, automatic full-series retrieval, thumbnail generation or upload.
+Browse the combined Hongguo collections or enter a film title and episode count manually. Search and genre filtering apply to loaded titles only. Choosing a poster opens details and links to the public player. Use for export fills the title and count. It does not supply media. Catalogue and artwork require network access and may be restricted by region. No Android login, offline cache extraction, playback decryption, automatic Hongguo full-series retrieval, thumbnail generation or upload.
 
 Use either a dedicated folder containing 001.mp4 through N.mp4 (the last number before the extension is used) or one direct HTTPS MP4 link per line in playback order. Use trusted files and URLs only. Every episode needs video and audio. Links are processed in order and the episode identity cannot be inferred from their content. The program doesn't detect different URLs containing identical footage. Completed source downloads stay in the queue cache until success or cancellation. Keep space for all downloaded inputs in your Windows profile and twice the output size in your chosen export folder.
 
@@ -25,3 +25,21 @@ Jobs run one at a time. Pause interrupts the current operation. Resume checks co
 On Windows the queue and favourites are under %APPDATA%\DramaDesk. The state file and window token use Windows DPAPI for the current account. Pending direct links are stored in state until cancellation or success. Cached videos themselves are ordinary media files. Abrupt process termination can leave temporary .drama-* folders in the output directory. Linux is a test build with an isolated profile and plain user-only state. Windows launch, DPAPI, re-opening a running instance and physical GPU acceleration require Windows verification.
 
 Regression checks on Linux use go test -race ./... and go vet ./... . For live checks install Python Playwright, point CHROMIUM at a compatible Chromium executable, build with go build -o /tmp/desk . and run python live_check.py /tmp/desk. The test expects live pages 1 and 2 and creates short input clips locally.
+
+## Phase 2D • Watch and export
+The feature panel follows the first matching show. Sort by rating, length or title. Preview streams the public video identified by the Hongguo player's video element through the local session. No preview file is added to the export queue. Use Official player if playback is unavailable. Under Export history, Play opens an existing saved MP4 with seek support. Keep files in their original output location.
+
+For a full film, open Import complete series. Paste the HTTPS address of a trusted distributor's JSON list or the JSON text itself. An ordinary drama page URL will not work. The following is a format illustration only. Replace the example URLs with direct MP4 links.
+
+```json
+{"title":"Film","count":2,"episodes":[
+  {"number":1,"url":"https://example.invalid/1.mp4"},
+  {"number":2,"url":"https://example.invalid/2.mp4"}
+]}
+```
+
+Check & load episodes validates numbering and URL structure. Review the title, list and output path before choosing Queue download & merge. Media compatibility is checked during download. Lists are limited to 3 MiB and 2,000 sequential numbers starting at 1. Repeated URLs and duplicate or missing numbers are rejected. The app cannot verify the declared count against a publisher's complete inventory.
+
+By default all episodes are included. Expand the episode count and click numbers to exclude or restore episodes. Provide the full URL list even for a selection. Partial films use a filename suffix and require removing full-film subtitles. For a partial local export, only selected files are required. Completed downloads are cached per job. Changing the selection requires a new job.
+
+Additional browser check on Linux: set DESK_BINARY to the compiled Linux test binary and CHROMIUM to a Chromium executable, then run python import_check.py.
