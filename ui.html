@@ -10,7 +10,7 @@
 <div id=local><label>Episode folder · 001.mp4, 002.mp4 …</label><div class=row><input id=folder><button onclick="pick('folder')">Browse</button></div></div>
 <textarea hidden id=links rows=5 placeholder="Paste one direct MP4 URL per line in episode order. No watch pages."></textarea>
 <label>Save film to</label><div class=row><input id=output><button onclick="pick('output')">Browse</button></div>
-<label>Frame size · fit without cropping</label><select id=shape><option>Portrait · 1080 × 1920</option><option>Landscape · 1920 × 1080</option></select>
+<label>Frame size · fit without cropping</label><select id=shape><option>Original · lossless stream copy</option><option>Portrait · 1080 × 1920</option><option>Landscape · 1920 × 1080</option></select>
 <details><summary>Encoding & subtitles</summary><label><input id=gpu type=checkbox> AMD hardware encoding (AMF)</label><label>Optional full-film UTF-8 SRT path</label><input id=subs></details>
 <button id=start>Merge to MP4</button><p id=status role=status></p><button id=stop hidden>Cancel export</button></aside></main>
 <script>
@@ -26,7 +26,8 @@ $('query').oninput=$('genre').onchange=draw;$('refresh').onclick=load
 $('mode').onchange=()=>{let web=$('mode').selectedIndex===1;$('local').hidden=web;$('links').hidden=!web;$('start').textContent=web?'Download all & merge':'Merge to MP4'}
 $('stop').onclick=()=>abort.abort()
 $('start').onclick=async()=>{abort=new AbortController();$('start').disabled=true;$('stop').hidden=false;$('status').textContent='Checking episodes…'
-try{let r=await api('run',JSON.stringify({Title:$('film').value.trim(),Count:Number($('count').value),Folder:$('folder').value,Output:$('output').value,Links:$('mode').selectedIndex?$('links').value:'',Wide:!!$('shape').selectedIndex,GPU:$('gpu').checked,Subs:$('subs').value}),abort.signal)
+try{let r=await api('run',JSON.stringify({Title:$('film').value.trim(),Count:Number($('count').value),Folder:$('folder').value,Output:$('output').value,Links:$('mode').selectedIndex?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}),abort.signal)
 let reader=r.body.pipeThrough(new TextDecoderStream()).getReader(),buf='';while(true){let {value,done}=await reader.read();if(done)break;buf+=value;let lines=buf.split('\n');buf=lines.pop();if(lines.length)$('status').textContent=lines.at(-1)}}catch(e){$('status').textContent=abort.signal.aborted?'Cancelled':e.message}finally{$('start').disabled=false;$('stop').hidden=true}}
+$('shape').onchange=()=>{$('gpu').disabled=$('shape').selectedIndex===0};$('shape').onchange()
 api('ping').then(r=>r.text()).then(s=>$('output').value=s);setInterval(()=>api('ping'),20000);load()
 </script></html>

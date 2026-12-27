@@ -40,6 +40,17 @@ func TestCompile(t *testing.T) {
 	old := client
 	client = s.Client()
 	defer func() { client = old }()
+	j.Title = "Original"
+	j.Original = true
+	if e = run(ctx, j, func(s string) { t.Log(s) }); e != nil {
+		t.Fatal(e)
+	}
+	res, err := tool(ctx, d, "ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0", filepath.Join(j.Output, "Original.mp4"))
+	if err != nil || res != "120,180" {
+		t.Fatal(res, err)
+	}
+	j.Original = false
+	j.GPU = true
 	j.Title = "Wide"
 	j.Wide = true
 	j.Links = s.URL + "/01.mp4\n" + s.URL + "/02.mp4"

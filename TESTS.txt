@@ -2,29 +2,26 @@
     main_test.go:32: Encoding 1 / 2
     main_test.go:32: Encoding 2 / 2
     main_test.go:32: Merging and checking duration…
-    main_test.go:32: Saved  /tmp/TestCompile2996447845/001/out/电影.mp4
-    main_test.go:46: Downloading 1 / 2
-    main_test.go:46: Encoding 1 / 2
-    main_test.go:46: Downloading 2 / 2
-    main_test.go:46: Encoding 2 / 2
-    main_test.go:46: Merging and checking duration…
-    main_test.go:46: Saved  /tmp/TestCompile2996447845/001/out/Wide.mp4
---- PASS: TestCompile (8.53s)
+    main_test.go:32: Saved  /tmp/TestCompile19801381/001/out/电影.mp4
+    main_test.go:45: Checking original streams 1 / 2
+    main_test.go:45: Checking original streams 2 / 2
+    main_test.go:45: Merging and checking duration…
+    main_test.go:45: Saved  /tmp/TestCompile19801381/001/out/Original.mp4
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: AMD encoding failed. Restarting all episodes on CPU.
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: Downloading 2 / 2
+    main_test.go:57: Encoding 2 / 2
+    main_test.go:57: Merging and checking duration…
+    main_test.go:57: Saved  /tmp/TestCompile19801381/001/out/Wide.mp4
+--- PASS: TestCompile (9.62s)
 === RUN   TestCatalog
 --- PASS: TestCatalog (0.00s)
 PASS
-ok  	dramadesk	8.542s
+ok  	dramadesk	9.640s
 27 of 27 featured titles · Hongguo 27
 一品布衣5：入蜀篇
-Saved /tmp/result/完整版.mp4
-[STREAM]
-codec_name=h264
-width=1080
-height=1920
-[/STREAM]
-[STREAM]
-codec_name=aac
-[/STREAM]
-[FORMAT]
-duration=2.065333
-[/FORMAT]
+Saved /tmp/result/原版.mp4
+50 decoded video frames match input sequence

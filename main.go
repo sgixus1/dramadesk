@@ -91,7 +91,7 @@ func catalog(b []byte) []Show {
 type Job struct {
 	Title, Folder, Links, Output, Subs string
 	Count                              int
-	Wide, GPU                          bool
+	Original, Wide, GPU                bool
 }
 
 var number = regexp.MustCompile("[0-9]+")
@@ -180,7 +180,27 @@ func probe(ctx context.Context, d, p string) (float64, error) {
 	}
 	return t, nil
 }
+func signature(ctx context.Context, d, p string) (string, error) {
+	s, e := tool(ctx, d, "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f", "mov", "-show_data_hash", "sha256", "-show_entries", "stream=codec_name,codec_type,profile,width,height,pix_fmt,r_frame_rate,time_base,sample_rate,channels,channel_layout,extradata_hash,sample_aspect_ratio,color_space,color_transfer,color_primaries:stream_side_data=rotation", "-of", "json", p)
+	if e != nil {
+		return "", e
+	}
+	var v struct{ Streams []map[string]any }
+	if json.Unmarshal([]byte(s), &v) != nil || len(v.Streams) != 2 || v.Streams[0]["codec_name"] != "h264" || v.Streams[1]["codec_name"] != "aac" {
+		return "", fmt.Errorf("Original mode requires one H.264 video followed by one AAC audio stream. Choose portrait or landscape to convert.")
+	}
+	return s, nil
+}
 func run(ctx context.Context, j Job, log func(string)) error {
+	e := compile(ctx, j, log)
+	if e != nil && j.GPU && !j.Original && ctx.Err() == nil && strings.HasPrefix(e.Error(), "AMF:") {
+		log("AMD encoding failed. Restarting all episodes on CPU.")
+		j.GPU = false
+		return compile(ctx, j, log)
+	}
+	return e
+}
+func compile(ctx context.Context, j Job, log func(string)) error {
 	a, e := sources(j)
 	if e != nil {
 		return e
@@ -214,6 +234,7 @@ func run(ctx context.Context, j Job, log func(string)) error {
 	}
 	var list strings.Builder
 	total := 0.0
+	var sig string
 	for i, p := range a {
 		if strings.HasPrefix(p, "https://") {
 			log(fmt.Sprintf("Downloading %d / %d", i+1, len(a)))
@@ -237,7 +258,11 @@ func run(ctx context.Context, j Job, log func(string)) error {
 				return ce
 			}
 		}
-		log(fmt.Sprintf("Encoding %d / %d", i+1, len(a)))
+		if j.Original {
+			log(fmt.Sprintf("Checking original streams %d / %d", i+1, len(a)))
+		} else {
+			log(fmt.Sprintf("Encoding %d / %d", i+1, len(a)))
+		}
 		t, err := probe(ctx, d, p)
 		if err != nil {
 			return fmt.Errorf("Episode %d: %v", i+1, err)
@@ -245,8 +270,23 @@ func run(ctx context.Context, j Job, log func(string)) error {
 		total += t
 		part := fmt.Sprintf("%04d.mp4", i+1)
 		args := []string{"-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mov", "-i", p, "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=" + w + ":" + h + ":force_original_aspect_ratio=decrease:force_divisible_by=2,pad=" + w + ":" + h + ":(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k"}
-		args = append(args, enc...)
+		if j.Original {
+			current, err := signature(ctx, d, p)
+			if err != nil {
+				return fmt.Errorf("Episode %d: %v", i+1, err)
+			}
+			if i > 0 && current != sig {
+				return fmt.Errorf("Episode %d differs from episode 1. Choose portrait or landscape to convert.", i+1)
+			}
+			sig = current
+			args = []string{"-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mov", "-i", p, "-map", "0:v:0", "-map", "0:a:0", "-c", "copy"}
+		} else {
+			args = append(args, enc...)
+		}
 		if _, e = tool(ctx, d, "ffmpeg", append(args, part)...); e != nil {
+			if j.GPU && !j.Original {
+				return fmt.Errorf("AMF: %v", e)
+			}
 			return fmt.Errorf("Episode %d: %v", i+1, e)
 		}
 		fmt.Fprintf(&list, "file '%s'\n", part)
