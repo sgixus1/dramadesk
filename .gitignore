@@ -1,0 +1,12 @@
+.codex/
+dist/
+releases/
+*.exe
+*.apk
+*.mp4
+*.partial
+*.dat
+*.etag
+.env
+.env.*
+__pycache__/
