@@ -1,0 +1,384 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DramaDesk</title>
+<style>
+*{box-sizing:border-box}body{background:#111215;color:#faf9f6;margin:0;font:15px 'Segoe UI',sans-serif}header,nav,.row{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #303137;padding:18px 4%;font-size:21px;letter-spacing:-.6px}b{color:#ff7867}main{padding:22px 4%;display:grid;grid-template-columns:1fr 350px;gap:3vw}section{min-width:0}h1{font-size:32px;letter-spacing:-1px;margin:4px 0 16px}aside{align-self:start;position:sticky;top:12px;padding:20px;background:#1c1d22;border-radius:16px}input,button,textarea,select{font:inherit;background:#292b31;color:inherit;border:1px solid #393b42;border-radius:8px;padding:10px;min-width:0}input,textarea,select{width:100%}button,select{cursor:pointer}button:hover{border-color:#ff7867}button:disabled{opacity:.45}header button{margin-left:auto;font-size:14px}nav select{width:32%}small,p,label{font-size:13px;color:#b7b8c0;line-height:1.5}label{display:block;margin:12px 0 5px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:22px 14px}.card{padding:0;background:none;text-align:left;border:0;overflow:hidden;align-self:start}.card img{display:block;aspect-ratio:2/3;width:100%;object-fit:cover;border-radius:10px;background:#24252a;margin-bottom:8px}.card:hover img,.active img{border:3px solid #ff7867}.card strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}h2{margin:0 0 10px}#start{background:#ff7867;color:#201210;width:100%;font-weight:700;margin-top:16px}#status{overflow-wrap:anywhere;color:#ffd0bc}a{color:#ff998b}input[type=checkbox]{width:auto}summary{cursor:pointer;margin-top:12px}textarea{resize:vertical} @media(max-width:820px){main{display:flex;flex-direction:column-reverse}aside{position:static;width:100%}}
+dialog{width:min(730px,94vw);background:#202126;color:#fff;border:1px solid #42444c;border-radius:18px;padding:24px}dialog::backdrop{background:#070809cc}#art{width:32%;border-radius:10px;align-self:start}#bio{color:#eee;line-height:1.8}#metrics,#topics{color:#ffa194}#use{background:#ff7969;color:#181112;font-weight:600}#kind{margin-top:12px}#sheet .row{flex-wrap:wrap}#sheet h2{overflow-wrap:anywhere}#sheet article{flex:1;min-width:190px}#close{float:right}#grid .card small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+header{flex-wrap:wrap}header button{margin-left:0}#saved{margin-left:auto}#more{display:block;margin:26px auto}#more[hidden]{display:none}#work{border-top:1px solid #383942;margin-top:18px;padding-top:16px}#warning{color:#ffb7a7;overflow-wrap:anywhere}.job{padding:12px 0;border-bottom:1px solid #33343c;overflow-wrap:anywhere}.job button{font-size:13px;margin-right:6px;padding:6px 11px}.job p{margin:6px 0;color:#d3d4db}#pending:empty:before{content:'No active exports';color:#aaa;font-size:13px}#history:empty:before{content:'No completed exports yet';color:#aaa;font-size:13px}#grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.card{position:relative}.card:hover img{filter:brightness(1.1)}.badge{position:absolute;top:8px;left:8px;padding:4px 8px;border-radius:6px;background:#17181be8;color:white;font-weight:600}#fav{color:#ff9488}aside{position:static}#kind{max-width:270px}#work summary{color:#f1bcac}#sheet h2{margin-right:35px}@media(max-width:560px){header small{display:none}header{gap:5px}header button{font-size:12px;padding:6px}#grid{grid-template-columns:repeat(2,1fr)}}
+#spot:not([hidden]){display:flex;align-items:center;gap:24px;margin:14px 0 22px;background:#202328;border-radius:16px;overflow:hidden;padding-right:20px}#cover{width:32%;max-width:185px;aspect-ratio:2/3;object-fit:cover}#pitch{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#featured{font-size:clamp(20px,2vw,32px);line-height:1.2;margin:9px 0}#kicker{color:#ffa693;letter-spacing:1px}#preview,#inline{background:#ff806e;color:#221714;font-weight:650}#sort,#kind{width:46%;max-width:240px}#screen{width:min(88vw,880px);padding:14px;background:#16171a}video{display:block;width:100%;height:68vh;background:black;border-radius:8px}#now{flex:1}#screen .row{margin-bottom:10px}#parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;max-height:206px;overflow:auto;margin:8px 0}#parts button{padding:7px 2px;font-size:13px}#parts [aria-pressed=true]{border-color:#e89785;background:#4d302e}#chooser,#importer{margin:12px 0}#importer textarea{margin:8px 0}.job progress{accent-color:#ff806e;width:100%}.card img{transition:filter .2s}.card:hover img,.active img{border:none;outline:2px solid #ff7867;outline-offset:-2px}#grid .badge{color:white}#spot .row{flex-wrap:wrap}@media(max-width:1000px){#pitch{display:none}#spot:not([hidden]){gap:10px;padding-right:8px}#spot button{padding:6px;font-size:13px}}@media(max-width:820px){main{flex-direction:column}#spot:not([hidden]){min-height:180px}#spot article{padding:10px 0}}
+#routes{display:flex;gap:6px;overflow:auto;padding:5px 0 10px;scrollbar-width:thin}#routes button{background:transparent;white-space:nowrap;font-size:14px;padding:9px 13px;border:0;color:#c3c5cc;border-radius:18px}#routes button:hover{background:#252831}#routes button[aria-pressed=true]{color:#151619;background:#ffad93;font-weight:600}#spot:not([hidden]){background:#1c2026;border:1px solid #313641;margin:0 0 18px}#featured{letter-spacing:0;font-weight:700}#pitch{font-size:14px;color:#cbcdd2}#kicker{font-weight:650;letter-spacing:1.6px}#transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}#transport[hidden]{display:none}#episode{width:auto;flex:1;min-width:110px}#speed{width:93px}#listen{margin-top:10px;width:100%;border-color:#646972}#screen video{height:min(64vh,680px);background:#050506}#screen{max-height:96vh}#transport label{margin:0}#file{font-size:13px;margin-bottom:10px}#parts button:focus-visible,.card:focus-visible{outline:2px solid #ffc4b3}#grid{gap:24px 16px}#grid strong{font-size:15px;font-weight:600}#cover{max-width:205px}#info{margin:14px 0 20px}#screen #now{font-size:17px}#back,#next{font-size:14px}#spot article{min-width:0;padding:12px 0}#spot h1{overflow-wrap:anywhere}@media(max-width:560px){#screen{width:96vw}#screen video{height:53vh}#transport{gap:5px}#transport button{padding:8px}#featured{font-size:18px}}
+header b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#ff806e;color:#19161a;font-size:14px}#routes button:focus-visible{outline:2px solid #ffad93}#spot article{padding-right:5px}#grid .card strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45}#grid .card small:not(.badge){margin-top:3px}#pitch{line-height:1.65}
+#keep{margin:0 0 18px}#keep strong{display:block;font-size:14px;margin-bottom:8px}#resume{display:flex;gap:10px;overflow-x:auto}#resume>div{display:grid;grid-template-columns:1fr 28px;background:#25272e;border-radius:10px;padding:5px 10px 9px;flex:0 0 260px}#resume button{background:none;border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:8px 4px}#resume button:hover{color:#ffad93}#resume progress{width:100%;height:4px;grid-column:1/-1;accent-color:#ff9678}#otherGenre{width:auto;max-width:165px;font-size:13px;margin-left:auto}#routes{align-items:center}#classics{width:100%;text-align:left;margin:8px 0;border:1px solid #77564a;color:#ffb89d;background:#302522}#classics small{display:block;margin-bottom:5px;font-size:11px;text-transform:uppercase;letter-spacing:1px}#bigger{font-size:13px;padding:8px}#bigger:hover{color:#ffa994}#stats{display:flex;gap:10px;align-items:center;justify-content:space-between}#resetSearch{font-size:13px}#screen .row{flex-wrap:wrap}#restart{font-size:13px}#grid .card{transition:transform .2s}#grid .card:hover{transform:translateY(-2px)}header{background:#16171c}#spot:not([hidden]){border-color:#383a43}#now{min-width:125px}#grid img{background:#28292e}#grid .badge{letter-spacing:.8px}#film,#count{background:#202127}
+#mobile{max-width:380px;text-align:center}#mobileQR{display:block;width:min(100%,300px);margin:14px auto;border-radius:10px}#logItems article{padding:15px 0;border-top:1px solid #404145}#logItems article button,#publicPages button{margin-right:6px;padding:7px 11px;font-size:13px}#logItems article p{margin:5px 0 10px}#guest{font-size:12px;color:#a9cbbb;letter-spacing:0;border:1px solid #385349;border-radius:14px;padding:4px 10px}#publicPages{max-height:220px;overflow:auto}#publicPages small{display:block;margin-bottom:7px}.pageRow{display:flex;align-items:center;justify-content:space-between;background:#292a30;padding:7px 9px;margin:4px 0;border-radius:7px}#sheet{width:min(800px,96vw)}#sheet article{min-width:220px}#sheet #art{position:sticky;top:0}#sheet #publicPages{margin-bottom:13px}#sheet #publicPages:empty{display:none}#sheet #art{max-height:420px;object-fit:cover}@media(max-width:640px){#sheet #art{position:static;width:95px}#guest{display:none}}
+</style>
+<header><b>▶︎</b><strong>DramaDesk</strong><small>红果短剧</small><span id=guest>Guest · Local history</span><button id=saved>♥ Favourites</button><button id=watchLog>Watch history</button><button id=jobs>Queue</button><button id=refresh>Refresh catalogue</button></header>
+<main><section><div id=keep hidden><strong>Continue watching</strong><div id=resume></div></div><div id=routes aria-label="Hongguo collections"><button data-route="" aria-pressed="true">Discover</button><button data-route="romance" aria-pressed="false">Romance</button><button data-route="period" aria-pressed="false">Historical</button><button data-route="suspense" aria-pressed="false">Suspense</button><button data-route="comeback" aria-pressed="false">Comeback</button><button data-route="family" aria-pressed="false">Family</button><button data-route="horror" aria-pressed="false">Horror</button><select id=otherGenre aria-label="More genres"><option value="">More genres</option><option value="action">Action</option><option value="adventure">Adventure</option><option value="clan">Clan</option><option value="comedy">Comedy</option><option value="costume">Costume</option><option value="cute-kids">Cute Kids</option><option value="disaster">Disaster</option><option value="drama">Drama</option><option value="fantasy">Fantasy</option><option value="growth">Growth</option><option value="legend">Legend</option><option value="sci-fi">Sci Fi</option><option value="supernatural">Supernatural</option><option value="thriller">Thriller</option><option value="urban">Urban</option><option value="variety">Variety</option><option value="war">War</option><option value="wonder">Wonder</option><option value="youth">Youth</option></select></div><div id=spot hidden><img id=cover><article><small id=kicker></small><h1 id=featured></h1><p id=pitch></p><div class=row><button id=preview>▶︎ Preview</button><button id=open>Details</button></div></article></div><nav><input id=query placeholder="Title, cast, plot or Hongguo URL"><button id=lookup style="white-space:nowrap" hidden>Open series</button><select id=genre><option value="">All genres</option></select></nav><select aria-label="Collection" id=kind><option value="">All collections</option><option>Favourites</option><option>Hot</option><option>Featured</option><option>Live action</option><option>AI drama</option><option>Motion comics</option></select> <select id=sort aria-label="Sort"><option>Catalogue order</option><option>Highest rated</option><option>Shortest series</option><option>Longest series</option><option>Title A–Z</option></select><div id=stats><p id=info></p><button id=bigger>Search 3 more pages</button></div><div id=grid></div><button id=more>Load page 2</button></section>
+<aside><h2>Compile a film</h2><small>Open a series list or choose a folder of MP4 episodes.</small>
+<div class=row><div style="flex:1"><label for=film>Film title</label><input id=film placeholder="Title"></div><div style="width:80px"><label for=count>Episodes</label><input id=count type=number min=1 max=2000></div></div><p><a id=detail hidden target=_blank rel=noreferrer>View on Hongguo ↗</a></p>
+<details id=importer><summary>Import complete series</summary><button id=classics><small>Internet Archive · Load list</small>Undersea Kingdom (1936) ↗</button><textarea id=manifest rows=3 placeholder="Internet Archive item URL, HTTPS feed, numbered RSS, JSON or M3U"></textarea><input type=file id=file aria-label="Open series list" accept=".m3u,.json,.xml,.rss,.m3u8"><button id=importList>Check & load episodes</button><p id=report role=status></p></details>
+<details id=chooser hidden><summary id=howmany></summary><p>Choose episodes from your files or full link list. Partial exports use a separate filename.</p><button id=all>All</button> <button id=none>Clear</button><div id=parts></div></details>
+<select id=mode><option>Numbered MP4 folder</option><option>Direct HTTPS downloads</option></select>
+<div id=local><label>Episode folder · 001.mp4, 002.mp4 …</label><div class=row><input id=folder><button onclick="pick('folder')">Browse</button></div></div>
+<textarea hidden id=links rows=5 placeholder="Paste one direct MP4 URL per line in episode order. No watch pages."></textarea>
+<button id=listen>▶︎ Play selected episodes</button><label>Save film to</label><div class=row><input id=output><button onclick="pick('output')">Browse</button></div>
+<label>Frame size · fit without cropping</label><select id=shape><option>Original · lossless stream copy</option><option>Portrait · 1080 × 1920</option><option>Landscape · 1920 × 1080</option></select>
+<details><summary>Encoding & subtitles</summary><label><input id=gpu type=checkbox> AMD hardware encoding (AMF)</label><label>Optional full-film UTF-8 SRT path</label><input id=subs></details>
+<button id=start>Merge to MP4</button><p id=warning role=alert></p><div id=work><strong>Export queue</strong><div id=pending aria-live=polite></div><details><summary>Export history</summary><div id=history></div></details></div></aside></main>
+<dialog id=mobile><button style="float:right" onclick="$('mobile').close()">Close</button><h2 id=mobileTitle></h2><img id=mobileQR alt="QR for the Hongguo episode page"><p>Scan to open this public page on your phone. No account pairing or login.</p><a id=mobileLink rel=noreferrer target=_blank>Open page ↗</a></dialog>
+<dialog id=log><button style="float:right" onclick="$('log').close()">Close</button><h2>Watch history</h2><p id=logInfo></p><div id=logItems></div><button id=clearLog>Clear history</button></dialog>
+<dialog id=screen><div class=row><strong id=now></strong><select id=speed aria-label="Playback speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button onclick="$('screen').close()">Close</button><button id=restart>Start over</button></div><video controls controlslist="nodownload" playsinline id=video></video><div id=transport hidden><button id=back>‹ Previous</button><select id=episode aria-label="Go to episode"></select><button id=next>Next ›</button><label><input type=checkbox checked id=auto> Auto-next</label></div><small id=notice role=status></small></dialog><dialog id=sheet><div class=row><img id=art><article><button id=close aria-label="Close" onclick="$('sheet').close()">×</button><h2 id=name></h2><p id=metrics></p><p id=topics></p><p id=bio></p><p id=cast></p><p id=access></p><button id=check>Find episode pages</button><p id=verified role=status></p><div id=publicPages></div><div class=row><button id=inline>▶︎ Preview</button><button id=fav>♡ Save</button><button id=use >Use for export</button><a id=play target=_blank rel=noreferrer>Hongguo website ↗</a></div><p>Export requires your own files or direct MP4 links.</p></article></div></dialog><script>
+const $=id=>document.getElementById(id),key=location.hash.slice(1),api=async(path,body,signal)=>{let r=await fetch('/'+path,{method:'POST',headers:{'X-Key':key},body,signal});if(!r.ok)throw Error(await r.text());return r}
+let shows=[],chosen=''
+async function pick(id){let s=await(await api('pick')).text();if(s)$(id).value=s}
+function normalize(v){return v.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'')}
+let feeds='',selection=0
+function renderDetails(s){
+ $('bio').textContent=s.Intro||'No synopsis available.'
+ $('metrics').textContent=[s.Count+' episodes',s.Rating?s.Rating+' / 10':'',s.Rank?'Hot #'+s.Rank:'',s.Kind].filter(Boolean).join('   ·   ')
+ $('access').textContent='This preview uses the public website. Your Android app may offer more episodes. DramaDesk does not check your phone.'
+ $('cast').textContent=s.Cast?.length?'Cast   '+s.Cast.join('   ·   '):''
+ $('topics').textContent=s.Tags
+}
+async function inspect(s){
+ const seq=++selection;chosen=s.ID;$('inline').onclick=()=>watch(s.ID,s.Title);favLabel();$('fav').onclick=()=>syncQueue({Op:"star",Show:s})
+ $('use').onclick=()=>{ $('film').value=s.Title;$('count').value=s.Count;resetPicks();$('links').value='';$('folder').value='';$('subs').value='';$('detail').hidden=false;$('detail').href='https://hongguoduanju.com/detail?series_id='+s.ID
+ $('sheet').close();$('film').focus()}
+ $('publicPages').replaceChildren();$('verified').textContent='';$('check').disabled=false
+ $('check').onclick=async()=>{
+ $('check').disabled=true;$('verified').textContent='Checking the public player…'
+ try{const x=await(await api('availability?id='+s.ID)).json();if(seq!==selection)return
+ const labels=[x.Reported==null?'Web count unavailable':'Public website lists '+x.Reported+' of '+x.Count+' episodes as accessible',x.Preview?'Public preview found':'No public preview found']
+ showPages(x,s)
+ if(x.Locked?.length)labels.push('Website lock icon first appears on episode '+x.Locked[0])
+ $('verified').textContent=labels.join(' · ')
+ }catch(e){if(seq===selection)$('verified').textContent=e.message}
+ finally{if(seq===selection)$('check').disabled=false}
+ }
+ $('play').href='https://hongguoduanju.com/player/'+s.ID
+ $('name').textContent=s.Title;$('art').src=s.Cover;$('art').alt=s.Title;renderDetails(s)
+ $('sheet').showModal();$('sheet').scrollTop=0
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',c.dataset.id===s.ID))
+ if(s.Intro&&s.Access!=null)return
+ $('bio').textContent='Loading synopsis…'
+ try{let d=await(await api('details?id='+s.ID)).json()
+ if(d.ID!==s.ID||d.Count!==s.Count)throw Error('Metadata changed')
+ Object.assign(s,{Intro:d.Intro,Cast:d.Cast||s.Cast,Access:d.Access,Tags:d.Tags||s.Tags,Rating:d.Rating||s.Rating})
+ }catch{}
+ if(seq===selection)renderDetails(s)
+}
+function draw(){
+$('lookup').hidden=!lookupID()
+let terms=$('query').value.trim().split(/\s+/).map(normalize),kind=$('kind').value
+let base=kind==='Favourites'?Object.values(stars):shows
+let list=base.filter(s=>{
+ let text=normalize([s.Title,s.ID,s.Tags,s.Intro,...(s.Cast||[])].join(' '))
+ return terms.every(t=>text.includes(t))&&(!$('genre').value||s.Tags.split(' · ').includes($('genre').value))&&(!kind||kind==='Favourites'||(kind==='Hot'?s.Rank>0:kind==='Featured'?s.Featured:s.Kind===kind))
+})
+let order=$('sort').selectedIndex;if(order)list.sort((a,b)=>[0,b.Rating-a.Rating,a.Count-b.Count,b.Count-a.Count,a.Title.localeCompare(b.Title,'zh')][order]);feature(list[0])
+$('grid').replaceChildren();$('info').textContent=list.length+' of '+base.length+' titles · '+feeds+' feeds loaded'+(list.length?'':' · Try clearing the filters')
+for(let s of list){let c=document.createElement('button');c.className='card'+(s.ID===chosen?' active':'');let i=new Image();i.loading='lazy';i.alt=s.Title;if(s.Cover.startsWith('/poster/'))i.src=s.Cover;let t=document.createElement('strong');t.textContent=s.Title;c.title=s.Title;let m=document.createElement('small');m.textContent=(s.Rank?'#'+s.Rank+' · ':'')+s.Count+' 集  ·  '+s.Tags.split(' · ')[0];c.append(i,t,m);if(stars[s.ID]||s.Rank){let b=document.createElement('small');b.className='badge';b.textContent=(stars[s.ID]?'♥ ':'')+(s.Rank?'HOT '+s.Rank:'');c.append(b)}c.dataset.id=s.ID;c.onclick=()=>inspect(s);$('grid').append(c)}}
+let stars={},pageNo=1,serial=0,lastView=''
+function favLabel(){ $('fav').textContent=stars[chosen]?'♥ Saved':'♡ Save'}
+async function syncQueue(data,include=false){
+ let seq=++serial
+ try{
+ const r=await api('queue'+(include?'?stars=1':''),data?JSON.stringify(data):undefined)
+ let state=await r.json()
+ if(data?.Op==='remove')savePosition();if(state.stars){stars=state.stars;for(let s of Object.values(stars)){s.Cover='/poster/'+key+'/'+s.ID}favLabel();draw()}
+ if(seq<serial&&!data)return
+ $('warning').textContent=state.warning
+ let jobs=state.jobs||[],stamp=JSON.stringify(jobs)
+ if(stamp===lastView)return
+ lastView=stamp
+ $('pending').replaceChildren();$('history').replaceChildren()
+ $('jobs').textContent='Queue · '+jobs.filter(j=>!['Saved','Cancelled'].includes(j.Status)).length
+ for(let j of jobs){
+ let box=document.createElement('div'),name=document.createElement('strong'),line=document.createElement('p'),controls=document.createElement('div')
+ box.className='job';name.textContent=j.Title+' · '+j.Status
+ line.textContent=j.Message||new Date(j.Date).toLocaleString();box.append(name,line,controls)
+ function button(text,op){let b=document.createElement('button');b.textContent=text;b.onclick=()=>syncQueue({Op:op,ID:j.ID});controls.append(b)}
+ let progress=(j.Message||'').match(/(\d+) \/ (\d+)/)
+ if(progress){let bar=document.createElement('progress');bar.max=Number(progress[2]);bar.value=Number(progress[1])-1;bar.title='Completed episodes';box.insertBefore(bar,controls)}
+ if(j.Status==='Saved'){let play=document.createElement('button');play.textContent='▶︎ Play';play.onclick=()=>watch('saved/'+j.ID,j.Title);const chapters=document.createElement('button');chapters.textContent='Chapters TXT';chapters.onclick=()=>chapterList(j);controls.append(play,chapters)}
+ if(['Saved','Cancelled'].includes(j.Status)){button('Remove record','remove');$('history').prepend(box)}
+ else{
+ if(['Running','Queued'].includes(j.Status))button('Pause','pause')
+ if(['Paused','Failed'].includes(j.Status))button(j.Status==='Failed'?'Retry':'Resume','resume')
+ if(!['Pausing','Cancelling'].includes(j.Status))button('Cancel','cancel')
+ $('pending').append(box)
+ }
+ }
+ }catch(e){$('warning').textContent=e.message}
+}
+async function load(num=1){
+ $('refresh').disabled=$('more').disabled=$('otherGenre').disabled=true
+ $('info').textContent='Loading Hongguo page '+num+'…'
+ try{
+ let res=await api('catalog?page='+num+'&genre='+route),a=await res.json()
+ if(!a.length)throw Error('No additional titles')
+ let map=new Map((num===1?[]:shows).map(s=>[s.ID,s]))
+ for(let s of a)if(!map.has(s.ID))map.set(s.ID,s)
+ let count=res.headers.get('X-Feeds')
+ feeds='Page '+num+' · '+count
+ let partial=count.split('/')[0]!==count.split('/')[1]
+ pageNo=partial?num-1:num
+ $('more').textContent=partial?'Retry page '+num:'Load page '+(num+1)
+ $('more').hidden=num>=Number(res.headers.get("X-Pages")||34)&&!partial
+ $('bigger').hidden=$('more').hidden;shows=Array.from(map.values())
+ let prev=$('genre').value;$('genre').length=1
+ for(let g of [...new Set(shows.flatMap(s=>s.Tags.split(' · ')))].sort())if(g)$('genre').add(new Option(g,g))
+ if([...$('genre').options].some(o=>o.value===prev))$('genre').value=prev
+ draw();return true
+ }catch(e){$('info').textContent='Catalogue unavailable. Existing titles and exports remain available. '+e.message}
+ finally{$('refresh').disabled=$('more').disabled=$('otherGenre').disabled=false}
+}
+$('more').onclick=()=>load(pageNo+1)
+$('query').oninput=$('genre').onchange=$('kind').onchange=draw
+$('refresh').onclick=()=>load()
+$('saved').onclick=()=>{$('kind').value='Favourites';$('query').value=$('genre').value='';draw()}
+$('jobs').onclick=()=>$('work').scrollIntoView({behavior:'smooth'})
+$('start').onclick=async()=>{
+ let web=$('mode').selectedIndex===1
+ if(!picks.size){$('warning').textContent='Enter a count and select episodes.';return}
+ const subset=picks.size!==Number($('count').value)
+  if(web&&!$('links').value.trim()){$('warning').textContent='Paste one direct link per episode.';return}
+ $('start').disabled=true;$('warning').textContent=''
+ try{await syncQueue({Op:'add',Job:{Selected:subset?[...picks].sort((a,b)=>a-b):[],Title:$('film').value.trim(),Count:Number($('count').value),Folder:web?'':$('folder').value,Output:$('output').value,Links:web?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}})}
+ finally{$('start').disabled=false}
+}
+$('mode').onchange=()=>{let web=$('mode').selectedIndex===1;$('local').hidden=web;$('links').hidden=!web;$('start').textContent=web?'Queue download & merge':'Queue MP4 export'}
+$('mode').onchange()
+let picks=new Set(),spotID=''
+function resetPicks(){
+ const n=Number($('count').value);$('chooser').hidden=!(Number.isInteger(n)&&n>0&&n<=2000)
+ picks=new Set();$('parts').replaceChildren()
+ if($('chooser').hidden)return
+ for(let i=1;i<=n;i++){
+ let b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed','true');picks.add(i)
+ b.onclick=()=>{if(picks.has(i))picks.delete(i);else picks.add(i);b.setAttribute('aria-pressed',String(picks.has(i)));countPicks()}
+ $('parts').append(b)
+ }
+ countPicks()
+}
+function countPicks(){$('howmany').textContent=picks.size+' of '+$('count').value+' episodes selected'}
+$('count').oninput=resetPicks;$('all').onclick=resetPicks
+$('none').onclick=()=>{picks.clear();for(let b of $('parts').children)b.setAttribute('aria-pressed','false');countPicks()}
+let sequence=[],cursor=0,playGeneration=0
+const player=$('video')
+function setButtons(){
+ $('transport').hidden=!sequence.length
+ $('back').disabled=cursor<=0
+ $('next').disabled=cursor>=sequence.length-1
+ $('episode').selectedIndex=cursor
+}
+function setEpisodes(items){
+ sequence=items;cursor=0
+ $('episode').replaceChildren(...items.map((item,i)=>new Option(item.label,String(i))))
+ $('auto').parentElement.hidden=!sequence[0]?.src;setButtons()
+}
+function seekEpisode(i){
+ if(i<0||i>=sequence.length)return
+ cursor=i;setButtons()
+ if(sequence[i].src)stream(sequence[i].src)
+ else{player.currentTime=sequence[i].time;player.play().catch(()=>{})}
+}
+function stream(id,at=0){
+ player.onloadedmetadata=()=>{if(at>0&&at<player.duration)player.currentTime=at}
+ $('notice').textContent='Loading video…'
+ player.src='/watch/'+key+'/'+id
+ player.playbackRate=Number($('speed').value)
+ player.play().catch(()=>{if(!player.error&&$('screen').open&&player.paused)$('notice').textContent='Press Play to start.'})
+}
+async function watch(id,title,items=[],identity=id){
+ await saving
+ activeID=identity;lastMark=Date.now()
+ let pos=memory.find(m=>m.ID===identity)
+ const generation=++playGeneration
+ $('now').textContent=title
+ setEpisodes(items)
+ if(!$('screen').open)$('screen').showModal()
+ player.onplaying=()=>$('notice').textContent=''
+ player.onerror=()=>$('notice').textContent='Playback unavailable. Check the Hongguo website or local file.'
+ if(items.length&&items[pos?.Episode]){cursor=pos.Episode;setButtons();id=items[cursor].src}
+ stream(id,pos?.At||0)
+ if(id.startsWith('saved/'))api('chapters?id='+encodeURIComponent(id.slice(6))).then(r=>r.json()).then(data=>{
+ if(playGeneration!==generation)return
+ setEpisodes((data.chapters||[]).map((c,i)=>({label:c.tags?.title||'Episode '+(i+1),time:Number(c.start_time)})))
+ }).catch(()=>{})
+}
+$('back').onclick=()=>seekEpisode(cursor-1)
+$('next').onclick=()=>seekEpisode(cursor+1)
+$('episode').onchange=()=>seekEpisode($('episode').selectedIndex)
+$('speed').onchange=()=>player.playbackRate=Number($('speed').value)
+player.onended=()=>{if(sequence[cursor]?.src&&cursor+1<sequence.length){if($('auto').checked)seekEpisode(cursor+1)}else mark(true,true)}
+player.ontimeupdate=()=>{if(!player.ended&&Date.now()-lastMark>5000)mark();if(!sequence.length||sequence[0].src)return
+ let i=cursor
+ while(i>0&&sequence[i].time>player.currentTime)i--
+ while(i<sequence.length-1&&sequence[i+1].time<=player.currentTime)i++
+ if(cursor!==i){cursor=i;setButtons()}
+}
+$('screen').onclose=()=>{if(!player.ended)mark();activeID='';playGeneration++;player.pause();player.onerror=null;player.removeAttribute('src');player.load();setEpisodes([])}
+$('listen').onclick=async()=>{
+ const web=$('mode').selectedIndex===1, selected=[...picks].sort((a,b)=>a-b)
+ if(!selected.length){$('warning').textContent='Select at least one episode.';return}
+ try{
+ const body={Count:Number($('count').value),Selected:selected,Links:web?$('links').value:'',Folder:web?'':$('folder').value}
+ const pl=await(await api('playlist',JSON.stringify(body))).json()
+ let items=selected.map((n,i)=>({label:'Episode '+n,src:'playlist/'+pl.key+'/'+(i+1)}))
+ $('warning').textContent='';watch(items[0].src,$('film').value||'Selected episodes',items,pl.identity)
+ }catch(e){$('warning').textContent=e.message}
+}
+$('file').onchange=async()=>{
+ let file=$('file').files[0];if(!file)return
+ if(file.size>3145728){$('report').textContent='Choose a file up to 3 MiB.';return}
+ $('manifest').value=await file.text();$('importList').click()
+}
+let route=''
+$('routes').onclick=async e=>{
+ if(!e.target.matches('button')||$('refresh').disabled)return
+ const prior=route;route=e.target.dataset.route;$('otherGenre').value=''
+ $('kind').value=$('query').value=$('genre').value=''
+ if(!await load()){route=prior;return}
+ for(let b of $('routes').children)b.setAttribute('aria-pressed',String(b.dataset.route===route))
+}
+function feature(s){
+ $('spot').hidden=!s
+ if(!s||spotID===s.ID)return
+ spotID=s.ID;$('cover').src=s.Cover;$('cover').alt=s.Title;$('featured').textContent=s.Title
+ $('kicker').textContent=(s.Rank?'HOT  /  '+s.Rank:'HONGGUO')+'   ·   '+s.Count+' 集'+(s.Rating?'   ·   ★ '+s.Rating:'')
+ $('pitch').textContent=s.Intro||s.Tags;$('open').onclick=()=>inspect(s);$('preview').onclick=()=>watch(s.ID,s.Title)
+}
+$('sort').onchange=draw
+$('importList').onclick=async()=>{
+ let raw=$('manifest').value.trim()
+ if(!raw)return
+ $('importList').disabled=true;$('report').textContent='Checking source…'
+ try{
+ const j=await(await api('series',raw)).json()
+ $('subs').value='';$('film').value=j.Title;$('count').value=j.Count;resetPicks()
+ $('mode').selectedIndex=1;$('mode').onchange();$('links').value=j.Links;$('detail').hidden=true
+ $('manifest').value='';$('report').textContent='Loaded '+j.Count+' links. Verify order and total before queuing.'
+ }catch(e){$('report').textContent=e.message}
+ finally{$('importList').disabled=false}
+}
+
+function lookupID(){
+ let raw=$('query').value.trim()
+ if(/^\d{12,24}$/.test(raw))return raw
+ try{
+ const u=new URL(raw)
+ if(u.protocol!=='https:'||!['hongguoduanju.com','www.hongguoduanju.com'].includes(u.hostname))return ''
+ const id=u.pathname==='/detail'?u.searchParams.get('series_id'):u.pathname.match(/^\/player\/(\d+)\/?$/)?.[1]
+ return /^\d{1,24}$/.test(id)?id:''
+ }catch{return ''}
+}
+$('query').addEventListener('input',()=>$('lookup').hidden=!lookupID())
+$('query').onkeydown=e=>{if(e.key==='Enter'&&lookupID())$('lookup').click()}
+$('lookup').onclick=async()=>{
+ const id=lookupID();if(!id)return
+ $('lookup').disabled=true
+ try{
+ const [item]=await(await api('catalog?series='+id)).json()
+ if(item.ID!==id)throw Error('Series mismatch')
+ if(!shows.some(s=>s.ID===id))shows.unshift(item)
+ $('kind').value=$('genre').value='';$('query').value=id;draw();inspect(item)
+ }catch(e){$('info').textContent='Hongguo could not confirm this series. '+e.message}
+ finally{$('lookup').disabled=false}
+}
+let memory=[],activeID='',saving=Promise.resolve(),lastMark=0
+function stamp(seconds){let t=Math.floor(seconds);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function drawResume(){
+ let cards=$('resume');cards.replaceChildren()
+ for(const m of memory.filter(m=>!m.ID.startsWith('list/')).slice(0,6)){
+ let el=document.createElement('div'),go=document.createElement('button'),remove=document.createElement('button')
+ go.textContent=(m.ID.startsWith('saved/')?'Film':'Preview')+' · '+m.Title+'  '+stamp(m.At)
+ go.onclick=()=>watch(m.ID,m.Title);remove.textContent='×';remove.title='Forget playback position';remove.onclick=()=>savePosition({ID:m.ID,At:0})
+ let bar=document.createElement('progress');bar.max=m.Duration;bar.value=m.At
+ el.append(go,remove,bar);cards.append(el)
+ }
+ $('keep').hidden=!cards.childElementCount
+}
+function savePosition(value){
+ saving=saving.then(async()=>{memory=await(await api('progress',value?JSON.stringify(value):undefined)).json();drawResume()}).catch(e=>{$('warning').textContent=e.message})
+ return saving
+}
+function mark(clear=false,completed=false){
+ if(!activeID||!Number.isFinite(player.duration)||player.duration<=0||(!clear&&player.currentTime<0.25))return
+ lastMark=Date.now()
+ return savePosition({ID:activeID,Title:$('now').textContent,Episode:sequence[cursor]?.src?cursor:0,Number:Number(sequence[cursor]?.label?.match(/[0-9]+/)?.[0]||0),Completed:completed,At:clear?0:Math.min(player.duration,player.currentTime),Duration:player.duration})
+}
+$('restart').onclick=()=>{mark(true);if(sequence[0]?.src)seekEpisode(0);else player.currentTime=0}
+player.addEventListener('pause',()=>{if(!player.ended&&$('screen').open)mark()})
+window.addEventListener('pagehide',()=>{if(activeID&&player.currentTime>0&&Number.isFinite(player.duration)&&!player.ended)fetch('/progress',{method:'POST',keepalive:true,headers:{'X-Key':key},body:JSON.stringify({ID:activeID,Title:$('now').textContent,Episode:sequence[cursor]?.src?cursor:0,Number:Number(sequence[cursor]?.label?.match(/[0-9]+/)?.[0]||0),At:player.currentTime,Duration:player.duration})})})
+$('classics').onclick=()=>{$('importer').open=true;$('manifest').value='https://archive.org/details/undersea-kingdom-1936';$('importList').click()}
+$('bigger').onclick=async()=>{
+ if($('refresh').disabled||$('more').hidden)return
+ $('bigger').disabled=true
+ try{for(let i=0;i<3&&!$('more').hidden;i++){let before=pageNo;if(!await load(pageNo+1)||pageNo<=before)break}}
+ finally{$('bigger').disabled=false}
+}
+$('otherGenre').onchange=async()=>{
+ if($('refresh').disabled)return
+ let prev=route;route=$('otherGenre').value
+ $('kind').value=$('genre').value=$('query').value=''
+ if(!await load()){route=prev;$('otherGenre').value='';return}
+ for(let b of $('routes').children)b.setAttribute('aria-pressed',String(b.dataset.route===route))
+}
+savePosition()
+
+function phonePage(url,label){
+ $('mobileTitle').textContent=label
+ $('mobileQR').src='/phone/'+key+'?page='+encodeURIComponent(url)
+ $('mobileLink').href=url
+ $('mobile').showModal()
+}
+function showPages(data,show){
+ const dest=$('publicPages');dest.replaceChildren()
+ let note=document.createElement('small')
+ note.textContent=data.Pages.length+' published episode pages out of '+data.Count+' episodes · Opens on Hongguo'
+ dest.append(note)
+ for(const ep of data.Pages){
+ const row=document.createElement('div'),a=document.createElement('a'),btn=document.createElement('button')
+ row.className='pageRow';a.href=ep.url;a.target='_blank';a.rel='noreferrer';a.textContent='Episode '+ep.episodeNumber+' ↗';a.title=ep.name
+ btn.textContent='Phone QR';btn.onclick=()=>phonePage(ep.url,ep.name||show.Title)
+ row.append(a,btn);dest.append(row)
+ }
+}
+async function watchLog(action){
+ await saving
+ try{
+ const entries=await(await api('history',action?JSON.stringify(action):undefined)).json()
+ if(action){memory=await(await api('progress')).json();drawResume()}
+ $('logItems').replaceChildren()
+ $('logInfo').textContent=entries.length?entries.length+' titles · Saved on this PC':'No watch history on this PC yet.'
+ for(const v of entries){
+ const row=document.createElement('article'),title=document.createElement('strong'),detail=document.createElement('p'),buttons=document.createElement('div')
+ const playlist=v.ID.startsWith('list/'),kind=playlist?'Playlist':v.ID.startsWith('saved/')?'Film':'Web preview'
+ title.textContent=v.Title
+ detail.textContent=[kind,v.Number?'Episode '+v.Number:'',v.Completed?'Finished':stamp(v.At)+' / '+stamp(v.Duration),new Date(v.Updated).toLocaleString()].filter(Boolean).join(' · ')
+ const go=document.createElement('button');go.textContent=playlist?'Reopen source':v.Completed?'Replay':'Play'
+ go.onclick=()=>{$('log').close();if(playlist){$('listen').focus();$('warning').textContent='Choose the same episode folder or import the same ordered links to resume.'}else watch(v.ID,v.Title)}
+ const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>watchLog({Op:'remove',ID:v.ID})
+ buttons.append(go,remove);row.append(title,detail,buttons);$('logItems').append(row)
+ }
+ $('clearLog').disabled=!entries.length
+ if(!$('log').open)$('log').showModal()
+ }catch(e){$('warning').textContent=e.message}
+}
+$('watchLog').onclick=()=>watchLog()
+$('clearLog').onclick=()=>{if(confirm('Clear watch history and all saved playback positions? Your files and favourites will stay.'))watchLog({Op:'clear'})}
+async function chapterList(job){
+ try{
+ let result=await(await api('chapters?id='+encodeURIComponent(job.ID))).json()
+ if(!result.chapters?.length)throw Error('No embedded chapters found.')
+ const lines=result.chapters.map((c,i)=>{
+ let n=Math.floor(Number(c.start_time)),h=Math.floor(n/3600)
+ return (h?h+':':'')+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0')+' '+(c.tags?.title||'Episode '+(i+1))
+ })
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));link.download=job.Title.replace(/[\\/:*?"<>|]/g,'_')+'-chapters.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }catch(e){$('warning').textContent=e.message}
+}
+
+syncQueue(null,true);setInterval(()=>syncQueue(),1600)
+$('shape').onchange=()=>{$('gpu').disabled=$('shape').selectedIndex===0};$('shape').onchange()
+api('ping').then(r=>r.text()).then(s=>$('output').value=s);setInterval(()=>api('ping'),20000);load()
+</script></html>

@@ -1,0 +1,63 @@
+name: Windows release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+          cache: false
+      - name: Test and compile
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          go test -race ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+          mkdir -p dist/source
+          git archive HEAD | tar -x -C dist/source
+          export GOOS=windows GOARCH=amd64
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o dist/DramaDesk.exe .
+          go build -buildvcs=false -trimpath -ldflags="-s -w" -o dist/Install-DramaDesk.exe ./cmd/setup
+      - name: Verify FFmpeg and assemble Windows ZIP
+        run: |
+          curl -fsSL --retry 3 https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip -o ff.zip
+          echo 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd  ff.zip' | sha256sum -c -
+          unzip -j ff.zip '*/bin/ffmpeg.exe' '*/bin/ffprobe.exe' '*/LICENSE' -d dist
+          cp README.md TESTS.txt HANDOFF.md dist/
+          git rev-parse HEAD > dist/COMMIT.txt
+          cd dist
+          sha256sum *.exe > SHA256SUMS
+          find . -type f ! -name INSTALL.sha256 -printf '%P\n' | LC_ALL=C sort | while IFS= read -r f; do sha256sum "$f"; done > INSTALL.sha256
+          zip -qr -1 ../DramaDesk-Windows-x64.zip .
+          cd ..
+          unzip -q DramaDesk-Windows-x64.zip -d verify
+          (cd verify && sha256sum -c --quiet INSTALL.sha256)
+          DRAMADESK_PACKAGE="$PWD/verify" go test -count=1 ./cmd/setup
+          sha256sum DramaDesk-Windows-x64.zip > DramaDesk-Windows-x64.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DramaDesk-Windows
+          path: DramaDesk-Windows-x64.zip*
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: DramaDesk-Windows
+      - name: Publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c DramaDesk-Windows-x64.zip.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" --title "DramaDesk $GITHUB_REF_NAME" --notes "Windows x64. Extract all files, then launch Install-DramaDesk.exe." DramaDesk-Windows-x64.zip*
