@@ -468,6 +468,10 @@ func main() {
 		}
 		last.Store(time.Now().Unix())
 		switch r.URL.Path {
+		case "/availability":
+			checkPublic(w, r)
+		case "/progress":
+			queue.positions(w, r)
 		case "/playlist":
 			pl.prepare(w, r)
 		case "/chapters":
@@ -503,7 +507,20 @@ func main() {
 			var shows []Show
 			var feeds string
 			pages := 34
-			if genre := r.URL.Query().Get("genre"); genre != "" {
+			if target := r.URL.Query().Get("series"); target != "" {
+				if !seriesNumber.MatchString(target) {
+					http.Error(w, "Invalid series", 400)
+					return
+				}
+				for _, entry := range fetchPage(r.Context(), "detail?series_id="+target) {
+					if entry.ID == target && entry.Count > 0 {
+						shows = []Show{entry}
+						break
+					}
+				}
+				feeds = "1/1"
+				pages = 1
+			} else if genre := r.URL.Query().Get("genre"); genre != "" {
 				shows, pages = genrePage(r.Context(), genre, num)
 				feeds = "1/1"
 			} else {

@@ -20,8 +20,9 @@ type entry struct {
 	Task                             *Job
 }
 type records struct {
-	Jobs  []*entry
-	Stars map[string]Show
+	Progress map[string]Position
+	Jobs     []*entry
+	Stars    map[string]Show
 }
 type manager struct {
 	sync.Mutex
@@ -193,6 +194,7 @@ func (q *manager) change(op, id string, j Job, s Show) error {
 		}
 		switch {
 		case op == "remove" && x.Task == nil:
+			delete(q.Progress, "saved/"+id)
 			q.Jobs = append(q.Jobs[:i], q.Jobs[i+1:]...)
 		case op == "pause" && x.Status == "Running":
 			x.Status = "Pausing"
@@ -265,25 +267,12 @@ func download(ctx context.Context, d, url string, i int, log func(string)) (stri
 		}
 		os.Remove(p)
 	}
-	r, e := get(ctx, url)
-	if e != nil {
-		return "", fmt.Errorf("episode %d download failed. Check URL or expiry", i)
-	}
-	defer r.Close()
 	tmp := p + ".partial"
-	f, e := os.Create(tmp)
+	e := transfer(ctx, url, tmp, i, log)
 	if e != nil {
 		return "", e
 	}
 	defer os.Remove(tmp)
-	_, e = io.Copy(f, io.TeeReader(r, &meter{start: time.Now(), episode: i, log: log}))
-	ce := f.Close()
-	if e != nil {
-		return "", e
-	}
-	if ce != nil {
-		return "", ce
-	}
 	if _, e = probe(ctx, d, tmp); e != nil {
 		return "", fmt.Errorf("episode %d is not a readable MP4 with audio", i)
 	}

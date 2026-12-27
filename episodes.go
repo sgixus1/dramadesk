@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -17,7 +18,7 @@ import (
 	"time"
 )
 
-var genreRoute = regexp.MustCompile("^(romance|period|suspense|family|comeback|horror)$")
+var genreRoute = regexp.MustCompile("^(romance|period|suspense|family|comeback|horror|action|adventure|clan|comedy|costume|cute-kids|disaster|drama|fantasy|growth|legend|sci-fi|supernatural|thriller|urban|variety|war|wonder|youth)$")
 var pagination = regexp.MustCompile(`"pagination":\{[^}]*"pageNum":(\d+)[^}]*"totalPages":(\d+)`)
 
 func genrePage(ctx context.Context, g string, n int) ([]Show, int) {
@@ -134,7 +135,8 @@ func (p *playlist) prepare(w http.ResponseWriter, r *http.Request) {
 	defer p.Unlock()
 	p.key = rand.Text()
 	p.paths = paths
-	json.NewEncoder(w).Encode(map[string]any{"key": p.key, "count": len(paths)})
+	raw, _ := json.Marshal(paths)
+	json.NewEncoder(w).Encode(map[string]any{"identity": fmt.Sprintf("list/%x", sha256.Sum256(raw)), "key": p.key, "count": len(paths)})
 }
 func (p *playlist) stream(w http.ResponseWriter, r *http.Request, key string) {
 	k, n, _ := strings.Cut(key, "/")

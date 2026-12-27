@@ -17,8 +17,15 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
   assert p.input_value('#episode')=='1'
   p.select_option('#speed','1.5');p.wait_for_timeout(400)
   assert p.eval_on_selector('#video','v=>v.playbackRate===1.5')
-  p.click('#back');p.eval_on_selector('#video','v=>v.currentTime=3.7')
-  p.wait_for_timeout(1500);assert p.input_value('#episode')=='1'
+  p.click('#back')
+  for _ in range(100):
+   if p.eval_on_selector('#video','v=>v.readyState>=2 && !v.paused'):break
+   p.wait_for_timeout(60)
+  p.eval_on_selector('#video','v=>v.currentTime=3.7')
+  for _ in range(100):
+   if p.input_value('#episode')=='1':break
+   p.wait_for_timeout(60)
+  assert p.input_value('#episode')=='1'
   p.click('#screen button');print('Local player next, previous, speed and automatic advance passed',flush=True)
   p.click('#howmany');p.locator('#parts button').nth(1).click();p.click('#start');p.click('#work summary')
   p.wait_for_selector('#history .job');p.click('#history .job button:first-child')
@@ -26,6 +33,17 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
   labels=p.locator('#episode option').all_text_contents();print(labels,flush=True)
   assert labels==['Episode 1','Episode 3']
   p.click('#next');assert p.eval_on_selector('#video','v=>v.currentTime>=3.9')
+  p.eval_on_selector('#video','v=>{v.pause();v.currentTime=5.2}')
+  p.click('#screen button');p.wait_for_selector('#keep:not([hidden])')
+  p.close();app.terminate();app.wait()
+  app=subprocess.Popen([sys.argv[1]],env=dict(os.environ,XDG_CONFIG_HOME=d),stdout=subprocess.PIPE,text=True)
+  p=b.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.goto(app.stdout.readline().strip())
+  p.click('#resume button:first-child')
+  for _ in range(100):
+   if p.eval_on_selector('#video','v=>v.currentTime>5'):break
+   p.wait_for_timeout(60)
+  assert p.eval_on_selector('#video','v=>v.currentTime>5')
+  print('Playback position restored after full application restart',flush=True)
   assert not errors,errors
   print('Chapter navigation passed',flush=True)
  finally:app.terminate()

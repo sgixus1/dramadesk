@@ -136,12 +136,26 @@ func importSeries(w http.ResponseWriter, r *http.Request) {
 	if validLink(string(b)) {
 		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 		defer cancel()
-		body, err := get(ctx, string(b))
+		source := string(b)
+		item := archiveItem.FindStringSubmatch(source)
+		if item != nil {
+			source = "https://archive.org/metadata/" + item[1]
+		}
+		body, err := get(ctx, source)
 		if err != nil {
 			http.Error(w, "Cannot load HTTPS series list", 400)
 			return
 		}
 		defer body.Close()
+		if item != nil {
+			job, err := archiveSeries(item[1], body)
+			if err != nil {
+				http.Error(w, err.Error(), 400)
+				return
+			}
+			json.NewEncoder(w).Encode(job)
+			return
+		}
 		b, e = io.ReadAll(io.LimitReader(body, (3<<20)+1))
 		if e != nil || len(b) > 3<<20 {
 			http.Error(w, "Invalid list size", 400)
