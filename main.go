@@ -218,10 +218,22 @@ func signature(ctx context.Context, d, p string) (string, error) {
 		return "", e
 	}
 	var v struct{ Streams []map[string]any }
-	if json.Unmarshal([]byte(s), &v) != nil || len(v.Streams) != 2 || v.Streams[0]["codec_name"] != "h264" || v.Streams[1]["codec_name"] != "aac" {
+	if err := json.Unmarshal([]byte(s), &v); err != nil {
+		return "", err
+	}
+	// MP4 chapter tracks are metadata, not a third media stream.
+	av := v.Streams[:0]
+	for _, stream := range v.Streams {
+		if stream["codec_type"] != "data" {
+			av = append(av, stream)
+		}
+	}
+	v.Streams = av
+	if len(v.Streams) != 2 || v.Streams[0]["codec_name"] != "h264" || v.Streams[1]["codec_name"] != "aac" {
 		return "", fmt.Errorf("Original mode requires one H.264 video followed by one AAC audio stream. Choose portrait or landscape to convert.")
 	}
-	return s, nil
+	normalized, err := json.Marshal(v.Streams)
+	return string(normalized), err
 }
 func run(ctx context.Context, j Job, log func(string)) error {
 	e := compile(ctx, j, log)
@@ -264,7 +276,9 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 	if j.GPU {
 		enc = []string{"-c:v", "h264_amf", "-b:v", "8M"}
 	}
-	var list strings.Builder
+	var list, meta strings.Builder
+	meta.WriteString(";FFMETADATA1\n")
+	var elapsed float64
 	total := 0.0
 	var sig string
 	for i, p := range a {
@@ -311,19 +325,32 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 			}
 			return fmt.Errorf("Episode %d: %v", i+1, e)
 		}
+		duration, err := probe(ctx, d, part)
+		if err != nil {
+			return err
+		}
+		episode := i + 1
+		if len(j.Selected) > 0 {
+			episode = j.Selected[i]
+		}
+		fmt.Fprintf(&meta, "[CHAPTER]\nTIMEBASE=1/1000\nSTART=%.0f\nEND=%.0f\ntitle=Episode %d\n", elapsed*1000, (elapsed+duration)*1000, episode)
+		elapsed += duration
 		fmt.Fprintf(&list, "file '%s'\n", part)
 	}
 	log("Merging and checking duration…")
 	if e = os.WriteFile(filepath.Join(d, "list"), []byte(list.String()), 0600); e != nil {
 		return e
 	}
-	args := []string{"-v", "error", "-nostdin", "-f", "concat", "-safe", "1", "-i", "list"}
+	if e = os.WriteFile(filepath.Join(d, "chapters.txt"), []byte(meta.String()), 0600); e != nil {
+		return e
+	}
+	args := []string{"-v", "error", "-nostdin", "-f", "concat", "-safe", "1", "-i", "list", "-f", "ffmetadata", "-i", "chapters.txt"}
 	if j.Subs != "" {
-		args = append(args, "-f", "srt", "-i", j.Subs, "-map", "0:v", "-map", "0:a", "-map", "1:s", "-c", "copy", "-c:s", "mov_text")
+		args = append(args, "-f", "srt", "-i", j.Subs, "-map", "0:v", "-map", "0:a", "-map", "2:s", "-c", "copy", "-c:s", "mov_text")
 	} else {
 		args = append(args, "-c", "copy")
 	}
-	if _, e = tool(ctx, d, "ffmpeg", append(args, "-movflags", "+faststart", "movie.mp4")...); e != nil {
+	if _, e = tool(ctx, d, "ffmpeg", append(args, "-map_chapters", "1", "-movflags", "+faststart", "movie.mp4")...); e != nil {
 		return e
 	}
 	t, e := probe(ctx, d, "movie.mp4")
@@ -385,6 +412,7 @@ func main() {
 		return
 	}
 	queue, loadErr := openManager(filepath.Join(root, "DramaDesk"))
+	var pl playlist
 	var covers atomic.Value
 	savedCovers := map[string]string{}
 	if queue != nil {
@@ -406,7 +434,12 @@ func main() {
 			return
 		}
 		if prefix := "/watch/" + token + "/"; strings.HasPrefix(r.URL.Path, prefix) && r.Method == "GET" {
-			media(w, r, strings.TrimPrefix(r.URL.Path, prefix), queue)
+			name := strings.TrimPrefix(r.URL.Path, prefix)
+			if strings.HasPrefix(name, "playlist/") {
+				pl.stream(w, r, strings.TrimPrefix(name, "playlist/"))
+				return
+			}
+			media(w, r, name, queue)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/poster/"+token+"/") {
@@ -435,6 +468,10 @@ func main() {
 		}
 		last.Store(time.Now().Unix())
 		switch r.URL.Path {
+		case "/playlist":
+			pl.prepare(w, r)
+		case "/chapters":
+			chapters(w, r, queue)
 		case "/series":
 			importSeries(w, r)
 		case "/queue":
@@ -463,7 +500,16 @@ func main() {
 			if num < 1 || num > 34 {
 				num = 1
 			}
-			shows, feeds := browse(r.Context(), num)
+			var shows []Show
+			var feeds string
+			pages := 34
+			if genre := r.URL.Query().Get("genre"); genre != "" {
+				shows, pages = genrePage(r.Context(), genre, num)
+				feeds = "1/1"
+			} else {
+				shows, feeds = browse(r.Context(), num)
+			}
+			w.Header().Set("X-Pages", strconv.Itoa(pages))
 			w.Header().Set("X-Feeds", feeds)
 			if len(shows) == 0 {
 				http.Error(w, "No catalogue pages available", 502)

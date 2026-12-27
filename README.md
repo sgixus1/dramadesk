@@ -43,3 +43,33 @@ Check & load episodes validates numbering and URL structure. Review the title, l
 By default all episodes are included. Expand the episode count and click numbers to exclude or restore episodes. Provide the full URL list even for a selection. Partial films use a filename suffix and require removing full-film subtitles. For a partial local export, only selected files are required. Completed downloads are cached per job. Changing the selection requires a new job.
 
 Additional browser check on Linux: set DESK_BINARY to the compiled Linux test binary and CHROMIUM to a Chromium executable, then run python import_check.py.
+
+## Phase 2E · Browse by genre and play a series
+
+1. Select Discover or one of the six genre tabs. Each genre loads Hongguo's own live-action category page. Load additional pages in that collection. Search applies to the titles and metadata loaded so far.
+2. Preview opens the title's single public preview. Use the official player link for other viewing options. A preview does not provide a series file list.
+3. For your own series, choose a numbered local folder or expand Import complete series. Paste an HTTPS list address or list text, or choose a JSON, M3U or RSS file. Review the loaded episode total and order. Lists replace the current title and links.
+4. Expand the episode count to choose a subset. Play selected episodes opens the list in order without first creating a combined film. The active source list is in memory and is replaced by the next playlist. Previous, Next, episode jump, playback rate and automatic advance work with playable MP4s. Web playback needs the source to serve video/mp4 and browser-compatible codecs. Seeking needs HTTP range support.
+5. Queue the export. New merged MP4s contain episode chapters preserving original episode numbers even for subsets. Open Export history → Play for chapter navigation. Older exports without chapters play normally. Chapter boundaries use each processed clip's duration. Small differences in frame timing are possible.
+
+### Supported full-series inputs
+
+The JSON format above validates an explicit declared total. Ordered extended M3U uses one direct HTTPS MP4 link per line. The first line must be #EXTM3U. An optional #PLAYLIST: title names the film. HLS streams, media segments, embedded credentials and DRM are not supported. An illustrative list is below.
+
+```text
+#EXTM3U
+#PLAYLIST:My series
+https://example.invalid/episode1.mp4
+https://example.invalid/episode2.mp4
+```
+
+Single-season RSS 2.0 needs a channel title and one video/mp4 enclosure per item. Episode numbers must be unique and consecutive from 1, using episode or itunes:episode. Item order is corrected. Only entries actually supplied are included. M3U and RSS cannot establish whether a publisher omitted later episodes. Confirm the total independently before queuing. These examples describe required fields and do not point to downloadable media.
+
+```xml
+<rss version="2.0"><channel><title>My series</title>
+<item><episode>1</episode><enclosure type="video/mp4" url="https://example.invalid/episode1.mp4"/></item>
+<item><episode>2</episode><enclosure type="video/mp4" url="https://example.invalid/episode2.mp4"/></item>
+</channel></rss>
+```
+
+Regression check for genre browsing, numbered local episode playback, auto-next, speed and chapter navigation on Linux with Playwright and FFmpeg installed: set CHROMIUM to your browser executable and run python navigation_check.py /tmp/desk.

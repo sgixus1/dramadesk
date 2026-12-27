@@ -10,4 +10,15 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
   if n==3: assert p.input_value('#film')==''
  assert p.input_value('#links').splitlines()==[v['url'] for v in reversed(clips)] and p.input_value('#count')=='2'
  print('Manifest UI validation and ordering passed')
+ feeds=[
+ ("order.m3u", "#EXTM3U\n#PLAYLIST:Ordered\nhttps://example.invalid/1.mp4\nhttps://example.invalid/2.mp4"),
+ ("series.rss", '<rss><channel><title>Feed</title><item><episode>2</episode><enclosure type="video/mp4" url="https://example.invalid/2.mp4"/></item><item><episode>1</episode><enclosure type="video/mp4" url="https://example.invalid/1.mp4"/></item></channel></rss>')]
+ for name,data in feeds:
+  p.fill('#film','')
+  with p.expect_response(lambda resp: resp.url.endswith('/series')) as loaded:
+   p.set_input_files('#file',{'name':name,'mimeType':'text/plain','buffer':data.encode()})
+  assert loaded.value.ok
+  p.wait_for_timeout(250)
+  assert p.input_value('#film') in ('Ordered','Feed') and p.input_value('#links').splitlines()==[v['url'] for v in reversed(clips)]
+  print(name,'file import passed')
  b.close();a.terminate()

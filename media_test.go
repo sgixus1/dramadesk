@@ -61,6 +61,9 @@ func TestSeriesEndToEnd(t *testing.T) {
 	if out.Code != 206 || !bytes.Equal(out.Body.Bytes(), file[30:80]) {
 		t.Fatal(out.Code)
 	}
+	if _, err := signature(ctx, d, filepath.Join(d, "Series.mp4")); err != nil {
+		t.Fatal("chaptered output cannot be reused", err)
+	}
 	t.Log("HTTPS manifest sorted, downloaded, merged and served correct playback range")
 }
 func TestRejectBadSeries(t *testing.T) {

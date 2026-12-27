@@ -108,6 +108,10 @@ func validLink(s string) bool {
 	return e == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && u.Fragment == "" && !strings.ContainsAny(s, "\r\n\t ")
 }
 func readSeries(raw []byte) (Job, error) {
+	rawString := strings.TrimSpace(strings.TrimPrefix(string(raw), "\ufeff"))
+	if strings.HasPrefix(rawString, "#EXTM3U") || strings.HasPrefix(rawString, "<") {
+		return feed(rawString)
+	}
 	var m seriesList
 	if json.Unmarshal(raw, &m) != nil || strings.TrimSpace(m.Title) == "" || m.Count < 1 || m.Count > 2000 || len(m.Episodes) != m.Count {
 		return Job{}, fmt.Errorf("Expected a title, count and a complete numbered episode list")
