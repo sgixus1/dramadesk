@@ -1,0 +1,25 @@
+# Phase 2H provenance
+
+The main baseline and archived history are recorded in HANDOFF.md. The GitHub phase-2g ZIP had SHA-256 6b70f7d4e58560e29d8ce26893d3eddf1d770d01af28032a7f4b82856e5c987b and embedded ce4a5fef8c75a843e9eff9290b7bae65511f5eae. The baseline differs from that archived tree only in workflow, ignore rules, history bundle and handoff. The 2H workflow records its own checkout SHA in COMMIT.txt. Existing FFmpeg provenance and QR dependency licenses are in README.md and vendor.
+
+Public references reviewed
+
+- https://github.com/aston314/hongguo-tv/tree/00ff1338a10d22a00a0db6c3f89724e78eb5bb89 including docs/lists-pagination.md, which lists download management as unimplemented.
+- https://github.com/aston314/hongguo-tv-releases at 52b205cf787e281861528f4400b07db5cf62df26, release v0.2.206. Client distribution does not establish redistribution rights or an export API. No client code or secrets imported.
+- https://hongguoduanju.com/player/7722558818290256921 and its public TVSeason links. Only the public preview was streamed.
+- Republic Pictures, Undersea Kingdom (1936), https://archive.org/details/undersea-kingdom-1936 listed under https://creativecommons.org/licenses/by/4.0/ by the archive item. https://archive.org/metadata/undersea-kingdom-1936 supplied names, sizes, SHA-1 and alternate server dn710104.ca.archive.org. Local test derivatives included short excerpts, a hardware conversion and a chaptered stream copy. No media bundled.
+
+Ordered source file names and archive SHA-1 values for this run
+
+- 01 Beneath the Ocean Floor.mp4 99ec241d17217ad68b1d253925edb4751b08540c
+- 02 The Undersea City.mp4 62d8ac845710868b81f23e5d1d5ce4ed75ddda90
+- 03 Arena of Death.mp4 68dc1e9ec9f307ecf75ef84278a4ac09c8453802
+- 04 Revenge of the Volkites.mp4 8ab388196e4bd2e260927a433113e5cde85e4b6a
+- 05 Prisoners of Atlantis.mp4 39fc73d69f15505d69b6d6f0813bdbd64c4e49ab
+- 06 The Juggernaut Strikes.mp4 1de86f2392a62e436cb5d59d1da6cda79a6ccc26
+- 07 The Submarine Trap.mp4 806c5aafe28bbebd9fbd0f3077bc3adbf28eb9f9
+- 08 Into the Metal Tower.mp4 06a823bb975ad0a89cdcf7071c43ce9deb8bbc2e
+- 09 Death in the Air.mp4 2095470d377548cb066c6e1e8ade33d89f930eaa
+- 10 Atlantis Destroyed.mp4 7041af17617835bad4877709e2682c6601d79e10
+- 11 Flaming Death.mp4 6aaf5ffbf90e02ea7e7f9f3528f30334bb81dfcb
+- 12 Ascent to the Upperworld.mp4 58b3a36a95bf2dd054adca6191dc70db3deeb3da

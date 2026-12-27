@@ -82,13 +82,14 @@ func archiveSeries(id string, r io.Reader) (Job, error) {
 			Restricted any `json:"access-restricted-item"`
 		}
 		Files []struct {
-			Name    string
-			Private any
+			Name, SHA1 string
+			Private    any
 		}
 	}
 	if json.NewDecoder(io.LimitReader(r, 12<<20)).Decode(&a) != nil || a.Metadata.Identifier != id || a.Metadata.Mediatype != "movies" || strings.TrimSpace(a.Metadata.Title) == "" || fmt.Sprint(a.Metadata.Restricted) == "true" {
 		return Job{}, fmt.Errorf("Expected a public Internet Archive video collection")
 	}
+	checks := map[string]string{}
 	numbered := map[int]string{}
 	for _, f := range a.Files {
 		if !strings.HasSuffix(strings.ToLower(f.Name), ".mp4") || strings.ContainsAny(f.Name, "/\\") || fmt.Sprint(f.Private) == "true" {
@@ -107,6 +108,9 @@ func archiveSeries(id string, r io.Reader) (Job, error) {
 			return Job{}, fmt.Errorf("Ambiguous episode numbering. Supply an explicit list instead")
 		}
 		numbered[n] = "https://archive.org/download/" + id + "/" + url.PathEscape(f.Name)
+		if len(f.SHA1) == 40 {
+			checks[numbered[n]] = strings.ToLower(f.SHA1)
+		}
 	}
 	if len(numbered) < 2 {
 		return Job{}, fmt.Errorf("This item needs at least two numbered public MP4 files")
@@ -118,5 +122,5 @@ func archiveSeries(id string, r io.Reader) (Job, error) {
 			return Job{}, fmt.Errorf("Missing episode %d", i+1)
 		}
 	}
-	return Job{Title: a.Metadata.Title, Count: len(links), Links: strings.Join(links, "\n")}, nil
+	return Job{Verify: true, Checksums: checks, Title: a.Metadata.Title, Count: len(links), Links: strings.Join(links, "\n")}, nil
 }

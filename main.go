@@ -104,6 +104,8 @@ func catalog(b []byte) []Show {
 }
 
 type Job struct {
+	Verify                             bool
+	Checksums                          map[string]string
 	Selected                           []int
 	cache                              string
 	Title, Folder, Links, Output, Subs string
@@ -176,13 +178,20 @@ func sources(j Job) ([]string, error) {
 }
 func tool(ctx context.Context, dir, name string, args ...string) (string, error) {
 	if runtime.GOOS == "windows" {
-		name = filepath.Join(filepath.Dir(bin), name+".exe")
+		if name == "powershell" {
+			name = filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+		} else {
+			name = filepath.Join(filepath.Dir(bin), name+".exe")
+		}
 	}
 	c := exec.CommandContext(ctx, name, args...)
 	hide(c)
 	c.Dir = dir
-	b, e := c.CombinedOutput()
+	b, e := c.Output()
 	if e != nil {
+		if exit, ok := e.(*exec.ExitError); ok && len(exit.Stderr) > 0 {
+			b = exit.Stderr
+		}
 		if len(b) > 450 {
 			b = b[len(b)-450:]
 		}
@@ -201,7 +210,9 @@ func probe(ctx context.Context, d, p string) (float64, error) {
 			Kind string `json:"codec_type"`
 		}
 	}
-	json.Unmarshal([]byte(s), &v)
+	if err := json.Unmarshal([]byte(s), &v); err != nil {
+		return 0, fmt.Errorf("Invalid ffprobe response: %w", err)
+	}
 	t, _ := strconv.ParseFloat(v.Format.Duration, 64)
 	k := map[string]bool{}
 	for _, s := range v.Streams {
@@ -232,6 +243,8 @@ func signature(ctx context.Context, d, p string) (string, error) {
 	if len(v.Streams) != 2 || v.Streams[0]["codec_name"] != "h264" || v.Streams[1]["codec_name"] != "aac" {
 		return "", fmt.Errorf("Original mode requires one H.264 video followed by one AAC audio stream. Choose portrait or landscape to convert.")
 	}
+	// All copied video tracks are remuxed at 90 kHz before concatenation.
+	delete(v.Streams[0], "time_base")
 	normalized, err := json.Marshal(v.Streams)
 	return string(normalized), err
 }
@@ -281,7 +294,14 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 	var elapsed float64
 	total := 0.0
 	var sig string
+	seen := map[string]int{}
+	var ends []float64
 	for i, p := range a {
+		expected := j.Checksums[p]
+		episode := i + 1
+		if len(j.Selected) > 0 {
+			episode = j.Selected[i]
+		}
 		if strings.HasPrefix(p, "https://") {
 			log(fmt.Sprintf("Downloading %d / %d", i+1, len(a)))
 			cache := j.cache
@@ -294,6 +314,12 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 				return err
 			}
 		}
+		if j.Verify || expected != "" {
+			log(fmt.Sprintf("Verifying episode %d", episode))
+			if err := verifyInput(ctx, p, expected, episode, seen); err != nil {
+				return err
+			}
+		}
 		if j.Original {
 			log(fmt.Sprintf("Checking original streams %d / %d", i+1, len(a)))
 		} else {
@@ -303,9 +329,6 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 		if err != nil {
 			return fmt.Errorf("Episode %d: %v", i+1, err)
 		}
-		total += t
-		part := fmt.Sprintf("%04d.mp4", i+1)
-		args := []string{"-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mov", "-i", p, "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=" + w + ":" + h + ":force_original_aspect_ratio=decrease:force_divisible_by=2,pad=" + w + ":" + h + ":(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k"}
 		if j.Original {
 			current, err := signature(ctx, d, p)
 			if err != nil {
@@ -315,7 +338,12 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 				return fmt.Errorf("Episode %d differs from episode 1. Choose portrait or landscape to convert.", i+1)
 			}
 			sig = current
-			args = []string{"-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mov", "-i", p, "-map", "0:v:0", "-map", "0:a:0", "-c", "copy"}
+		}
+		total += t
+		part := fmt.Sprintf("%04d.mp4", i+1)
+		args := []string{"-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mov", "-i", p, "-map", "0:v:0", "-map", "0:a:0", "-vf", "scale=" + w + ":" + h + ":force_original_aspect_ratio=decrease:force_divisible_by=2,pad=" + w + ":" + h + ":(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k"}
+		if j.Original {
+			args = []string{"-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "mov", "-i", p, "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-video_track_timescale", "90000"}
 		} else {
 			args = append(args, enc...)
 		}
@@ -329,12 +357,10 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 		if err != nil {
 			return err
 		}
-		episode := i + 1
-		if len(j.Selected) > 0 {
-			episode = j.Selected[i]
-		}
+
 		fmt.Fprintf(&meta, "[CHAPTER]\nTIMEBASE=1/1000\nSTART=%.0f\nEND=%.0f\ntitle=Episode %d\n", elapsed*1000, (elapsed+duration)*1000, episode)
 		elapsed += duration
+		ends = append(ends, elapsed)
 		fmt.Fprintf(&list, "file '%s'\n", part)
 	}
 	log("Merging and checking duration…")
@@ -350,7 +376,8 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 	} else {
 		args = append(args, "-c", "copy")
 	}
-	if _, e = tool(ctx, d, "ffmpeg", append(args, "-map_chapters", "1", "-movflags", "+faststart", "movie.mp4")...); e != nil {
+	// A high automatic movie timescale can overflow QuickTime chapter packet durations.
+	if _, e = tool(ctx, d, "ffmpeg", append(args, "-map_chapters", "1", "-movie_timescale", "1000", "-movflags", "+faststart", "movie.mp4")...); e != nil {
 		return e
 	}
 	t, e := probe(ctx, d, "movie.mp4")
@@ -360,6 +387,9 @@ func compile(ctx context.Context, j Job, log func(string)) error {
 	tol := 0.25 + 0.07*float64(len(a))
 	if t < total-tol || t > total+tol {
 		return fmt.Errorf("Duration check failed %.2f vs %.2f", t, total)
+	}
+	if e = verifyChapters(ctx, d, ends, j.Selected); e != nil {
+		return e
 	}
 	if _, e = os.Stat(dest); !os.IsNotExist(e) {
 		return fmt.Errorf("Destination conflict")
@@ -559,7 +589,11 @@ func main() {
 			json.NewEncoder(w).Encode(shows)
 		case "/pick":
 			if runtime.GOOS == "windows" {
-				s, _ := tool(r.Context(), "", "powershell", "-NoProfile", "-STA", "-Command", `[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.FolderBrowserDialog;if($f.ShowDialog() -eq 'OK'){$f.SelectedPath}`)
+				s, err := tool(r.Context(), "", "powershell", "-NoProfile", "-STA", "-Command", `[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.FolderBrowserDialog;if($f.ShowDialog() -eq 'OK'){$f.SelectedPath}`)
+				if err != nil {
+					http.Error(w, "Folder picker unavailable. Paste the full path.", 500)
+					return
+				}
 				fmt.Fprint(w, s)
 			}
 		case "/run":

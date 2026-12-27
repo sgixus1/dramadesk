@@ -9,6 +9,14 @@ header{flex-wrap:wrap}header button{margin-left:0}#saved{margin-left:auto}#more{
 header b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#ff806e;color:#19161a;font-size:14px}#routes button:focus-visible{outline:2px solid #ffad93}#spot article{padding-right:5px}#grid .card strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45}#grid .card small:not(.badge){margin-top:3px}#pitch{line-height:1.65}
 #keep{margin:0 0 18px}#keep strong{display:block;font-size:14px;margin-bottom:8px}#resume{display:flex;gap:10px;overflow-x:auto}#resume>div{display:grid;grid-template-columns:1fr 28px;background:#25272e;border-radius:10px;padding:5px 10px 9px;flex:0 0 260px}#resume button{background:none;border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding:8px 4px}#resume button:hover{color:#ffad93}#resume progress{width:100%;height:4px;grid-column:1/-1;accent-color:#ff9678}#otherGenre{width:auto;max-width:165px;font-size:13px;margin-left:auto}#routes{align-items:center}#classics{width:100%;text-align:left;margin:8px 0;border:1px solid #77564a;color:#ffb89d;background:#302522}#classics small{display:block;margin-bottom:5px;font-size:11px;text-transform:uppercase;letter-spacing:1px}#bigger{font-size:13px;padding:8px}#bigger:hover{color:#ffa994}#stats{display:flex;gap:10px;align-items:center;justify-content:space-between}#resetSearch{font-size:13px}#screen .row{flex-wrap:wrap}#restart{font-size:13px}#grid .card{transition:transform .2s}#grid .card:hover{transform:translateY(-2px)}header{background:#16171c}#spot:not([hidden]){border-color:#383a43}#now{min-width:125px}#grid img{background:#28292e}#grid .badge{letter-spacing:.8px}#film,#count{background:#202127}
 #mobile{max-width:380px;text-align:center}#mobileQR{display:block;width:min(100%,300px);margin:14px auto;border-radius:10px}#logItems article{padding:15px 0;border-top:1px solid #404145}#logItems article button,#publicPages button{margin-right:6px;padding:7px 11px;font-size:13px}#logItems article p{margin:5px 0 10px}#guest{font-size:12px;color:#a9cbbb;letter-spacing:0;border:1px solid #385349;border-radius:14px;padding:4px 10px}#publicPages{max-height:220px;overflow:auto}#publicPages small{display:block;margin-bottom:7px}.pageRow{display:flex;align-items:center;justify-content:space-between;background:#292a30;padding:7px 9px;margin:4px 0;border-radius:7px}#sheet{width:min(800px,96vw)}#sheet article{min-width:220px}#sheet #art{position:sticky;top:0}#sheet #publicPages{margin-bottom:13px}#sheet #publicPages:empty{display:none}#sheet #art{max-height:420px;object-fit:cover}@media(max-width:640px){#sheet #art{position:static;width:95px}#guest{display:none}}
+#audit,.coverage{margin:14px 0;padding:14px 16px;border-radius:12px;background:#19282c;color:#a8eada;line-height:1.55;font-size:13px;overflow-wrap:anywhere}
+#audit strong,.coverage strong{display:block;color:#f7faf8;font-size:14px}
+.coverage progress{display:block;width:100%;height:6px;margin:10px 0;accent-color:#7cdcc0}
+.pageRow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff16;padding:6px 0}
+.pageRow a{flex:1}
+#parts button[aria-pressed=true]{background:#233c3a;color:#baf4e4;border-color:#40786a}
+#transport{flex-wrap:wrap}
+button:focus-visible,a:focus-visible{outline:2px solid #98edda;outline-offset:3px}
 </style>
 <header><b>▶︎</b><strong>DramaDesk</strong><small>红果短剧</small><span id=guest>Guest · Local history</span><button id=saved>♥ Favourites</button><button id=watchLog>Watch history</button><button id=jobs>Queue</button><button id=refresh>Refresh catalogue</button></header>
 <main><section><div id=keep hidden><strong>Continue watching</strong><div id=resume></div></div><div id=routes aria-label="Hongguo collections"><button data-route="" aria-pressed="true">Discover</button><button data-route="romance" aria-pressed="false">Romance</button><button data-route="period" aria-pressed="false">Historical</button><button data-route="suspense" aria-pressed="false">Suspense</button><button data-route="comeback" aria-pressed="false">Comeback</button><button data-route="family" aria-pressed="false">Family</button><button data-route="horror" aria-pressed="false">Horror</button><select id=otherGenre aria-label="More genres"><option value="">More genres</option><option value="action">Action</option><option value="adventure">Adventure</option><option value="clan">Clan</option><option value="comedy">Comedy</option><option value="costume">Costume</option><option value="cute-kids">Cute Kids</option><option value="disaster">Disaster</option><option value="drama">Drama</option><option value="fantasy">Fantasy</option><option value="growth">Growth</option><option value="legend">Legend</option><option value="sci-fi">Sci Fi</option><option value="supernatural">Supernatural</option><option value="thriller">Thriller</option><option value="urban">Urban</option><option value="variety">Variety</option><option value="war">War</option><option value="wonder">Wonder</option><option value="youth">Youth</option></select></div><div id=spot hidden><img id=cover><article><small id=kicker></small><h1 id=featured></h1><p id=pitch></p><div class=row><button id=preview>▶︎ Preview</button><button id=open>Details</button></div></article></div><nav><input id=query placeholder="Title, cast, plot or Hongguo URL"><button id=lookup style="white-space:nowrap" hidden>Open series</button><select id=genre><option value="">All genres</option></select></nav><select aria-label="Collection" id=kind><option value="">All collections</option><option>Favourites</option><option>Hot</option><option>Featured</option><option>Live action</option><option>AI drama</option><option>Motion comics</option></select> <select id=sort aria-label="Sort"><option>Catalogue order</option><option>Highest rated</option><option>Shortest series</option><option>Longest series</option><option>Title A–Z</option></select><div id=stats><p id=info></p><button id=bigger>Search 3 more pages</button></div><div id=grid></div><button id=more>Load page 2</button></section>
@@ -19,6 +27,7 @@ header b{display:inline-grid;place-items:center;width:30px;height:30px;border-ra
 <select id=mode><option>Numbered MP4 folder</option><option>Direct HTTPS downloads</option></select>
 <div id=local><label>Episode folder · 001.mp4, 002.mp4 …</label><div class=row><input id=folder><button onclick="pick('folder')">Browse</button></div></div>
 <textarea hidden id=links rows=5 placeholder="Paste one direct MP4 URL per line in episode order. No watch pages."></textarea>
+<div id=audit hidden aria-live=polite></div>
 <button id=listen>▶︎ Play selected episodes</button><label>Save film to</label><div class=row><input id=output><button onclick="pick('output')">Browse</button></div>
 <label>Frame size · fit without cropping</label><select id=shape><option>Original · lossless stream copy</option><option>Portrait · 1080 × 1920</option><option>Landscape · 1920 × 1080</option></select>
 <details><summary>Encoding & subtitles</summary><label><input id=gpu type=checkbox> AMD hardware encoding (AMF)</label><label>Optional full-film UTF-8 SRT path</label><input id=subs></details>
@@ -28,7 +37,10 @@ header b{display:inline-grid;place-items:center;width:30px;height:30px;border-ra
 <dialog id=screen><div class=row><strong id=now></strong><select id=speed aria-label="Playback speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button onclick="$('screen').close()">Close</button><button id=restart>Start over</button></div><video controls controlslist="nodownload" playsinline id=video></video><div id=transport hidden><button id=back>‹ Previous</button><select id=episode aria-label="Go to episode"></select><button id=next>Next ›</button><label><input type=checkbox checked id=auto> Auto-next</label></div><small id=notice role=status></small></dialog><dialog id=sheet><div class=row><img id=art><article><button id=close aria-label="Close" onclick="$('sheet').close()">×</button><h2 id=name></h2><p id=metrics></p><p id=topics></p><p id=bio></p><p id=cast></p><p id=access></p><button id=check>Find episode pages</button><p id=verified role=status></p><div id=publicPages></div><div class=row><button id=inline>▶︎ Preview</button><button id=fav>♡ Save</button><button id=use >Use for export</button><a id=play target=_blank rel=noreferrer>Hongguo website ↗</a></div><p>Export requires your own files or direct MP4 links.</p></article></div></dialog><script>
 const $=id=>document.getElementById(id),key=location.hash.slice(1),api=async(path,body,signal)=>{let r=await fetch('/'+path,{method:'POST',headers:{'X-Key':key},body,signal});if(!r.ok)throw Error(await r.text());return r}
 let shows=[],chosen=''
-async function pick(id){let s=await(await api('pick')).text();if(s)$(id).value=s}
+async function pick(id){
+ try{let s=await(await api('pick')).text();if(s)$(id).value=s}
+ catch(e){$('warning').textContent=e.message}
+}
 function normalize(v){return v.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]/gu,'')}
 let feeds='',selection=0
 function renderDetails(s){
@@ -142,16 +154,31 @@ $('start').onclick=async()=>{
  const subset=picks.size!==Number($('count').value)
   if(web&&!$('links').value.trim()){$('warning').textContent='Paste one direct link per episode.';return}
  $('start').disabled=true;$('warning').textContent=''
- try{await syncQueue({Op:'add',Job:{Selected:subset?[...picks].sort((a,b)=>a-b):[],Title:$('film').value.trim(),Count:Number($('count').value),Folder:web?'':$('folder').value,Output:$('output').value,Links:web?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}})}
+ try{await syncQueue({Op:'add',Job:{Verify:true,Checksums:web?imported?.Checksums:null,Selected:subset?[...picks].sort((a,b)=>a-b):[],Title:$('film').value.trim(),Count:Number($('count').value),Folder:web?'':$('folder').value,Output:$('output').value,Links:web?$('links').value:'',Original:$('shape').selectedIndex===0,Wide:$('shape').selectedIndex===2,GPU:$('gpu').checked,Subs:$('subs').value}})}
  finally{$('start').disabled=false}
 }
 $('mode').onchange=()=>{let web=$('mode').selectedIndex===1;$('local').hidden=web;$('links').hidden=!web;$('start').textContent=web?'Queue download & merge':'Queue MP4 export'}
 $('mode').onchange()
+let imported=null
+function audit(){
+ const el=$('audit'),n=Number($('count').value)
+ el.hidden=!n
+ if(!n)return
+ const web=$('mode').selectedIndex===1
+ const links=$('links').value.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ const matched=links.filter(x=>imported?.Checksums?.[x]).length
+ const head=document.createElement('strong')
+ head.textContent=picks.size===n?'All '+n+' episodes selected':'Partial selection · '+picks.size+' of '+n
+ const detail=!web?'Files ordered by episode number':new Set(links).size!==links.length?'Repeated link · review your list':links.length!==n?links.length+' links for '+n+' episodes':matched?matched+' published checksums available':'Order follows your list'
+ el.replaceChildren(head,detail,document.createElement('br'),'Export checks identical files and chapter order.')
+}
+$('links').addEventListener('input',audit)
+$('mode').addEventListener('change',audit)
 let picks=new Set(),spotID=''
 function resetPicks(){
  const n=Number($('count').value);$('chooser').hidden=!(Number.isInteger(n)&&n>0&&n<=2000)
  picks=new Set();$('parts').replaceChildren()
- if($('chooser').hidden)return
+ if($('chooser').hidden){audit();return}
  for(let i=1;i<=n;i++){
  let b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed','true');picks.add(i)
  b.onclick=()=>{if(picks.has(i))picks.delete(i);else picks.add(i);b.setAttribute('aria-pressed',String(picks.has(i)));countPicks()}
@@ -159,7 +186,7 @@ function resetPicks(){
  }
  countPicks()
 }
-function countPicks(){$('howmany').textContent=picks.size+' of '+$('count').value+' episodes selected'}
+function countPicks(){audit();$('howmany').textContent=picks.size+' of '+$('count').value+' episodes selected'}
 $('count').oninput=resetPicks;$('all').onclick=resetPicks
 $('none').onclick=()=>{picks.clear();for(let b of $('parts').children)b.setAttribute('aria-pressed','false');countPicks()}
 let sequence=[],cursor=0,playGeneration=0
@@ -255,7 +282,7 @@ $('importList').onclick=async()=>{
  try{
  const j=await(await api('series',raw)).json()
  $('subs').value='';$('film').value=j.Title;$('count').value=j.Count;resetPicks()
- $('mode').selectedIndex=1;$('mode').onchange();$('links').value=j.Links;$('detail').hidden=true
+ $('mode').selectedIndex=1;$('mode').onchange();imported=j;$('links').value=j.Links;audit();$('detail').hidden=true
  $('manifest').value='';$('report').textContent='Loaded '+j.Count+' links. Verify order and total before queuing.'
  }catch(e){$('report').textContent=e.message}
  finally{$('importList').disabled=false}
@@ -335,6 +362,13 @@ function showPages(data,show){
  const dest=$('publicPages');dest.replaceChildren()
  let note=document.createElement('small')
  note.textContent=data.Pages.length+' published episode pages out of '+data.Count+' episodes · Opens on Hongguo'
+ note.className='coverage'
+ const meter=document.createElement('progress')
+ meter.max=data.Count;meter.value=data.Pages.length
+ const label=document.createElement('strong')
+ label.textContent=data.Pages.length===data.Count?'All episode pages listed':'Partial guest listing'
+ note.prepend(label,meter)
+ note.append(document.createElement('br'),'Page listings do not grant download rights.')
  dest.append(note)
  for(const ep of data.Pages){
  const row=document.createElement('div'),a=document.createElement('a'),btn=document.createElement('button')

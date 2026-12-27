@@ -45,7 +45,11 @@ func transfer(ctx context.Context, src, tmp string, n int, log func(string)) err
 			continue
 		}
 		code := res.StatusCode
-		if code == 408 || code >= 500 {
+		if code == http.StatusTooManyRequests && res.Header.Get("Retry-After") != "" {
+			res.Body.Close()
+			return fmt.Errorf("Episode %d rate limited. Retry after the provider's waiting period (%s)", n, res.Header.Get("Retry-After"))
+		}
+		if code == http.StatusRequestTimeout || code == http.StatusTooManyRequests || code >= 500 {
 			res.Body.Close()
 			continue
 		}

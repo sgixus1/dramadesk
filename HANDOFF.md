@@ -19,3 +19,13 @@ Reference review: https://github.com/aston314/hongguo-tv README blob bf1af52ffba
 Cloud environment cannot mount the user's Windows D: drive. Setup uses the D:\AI parent and stages a full copy before renaming. Physical Windows launch, hardware encoding and Windows profile recovery remain unverified. No remote GitHub destination was configured.
 
 Public distribution: https://github.com/sgixus1/dramadesk on main. Original history through fb986040c0aa71f371b80c089eb762c0019b1cb4 is preserved in history/2G.bundle.b64. Decode with base64 -d history/2G.bundle.b64 > 2G.bundle then git bundle verify 2G.bundle. The Windows package is cross-compiled. Verify native installation and playback before acceptance.
+
+## Phase 2H | Windows | 2026-12-27
+
+Source checkout D:\AI\DramaDesk on main. Baseline 34807f9c106eb7888f95eb17cce73f8327977f6e, successful Actions run 52124605497. Previous installer chose D:\AI\DramaDesk-2G-1. Setup now selects a fresh DramaDesk-2H-N sibling when the base directory exists. Preserve the profile and history bundle. Inspect COMMIT.txt and INSTALL.sha256 in each release and match the public ZIP digest. TESTS.txt distinguishes native evidence, controlled regressions and gaps.
+
+Fixed Windows picker resolution, separated tool diagnostics from JSON output, normalized MP4 video clocks and set the movie clock to milliseconds to avoid long-chapter overflow. Added byte-duplicate checks, published archive checksums, guest coverage and selection feedback, rate-limit handling and chapter verification. Live Original export and physical AMD excerpts passed. Guest search covers loaded public results. No authorized complete Hongguo media feed was found. Keep that acceptance gate open.
+
+Next-phase prompt
+
+Continue DramaDesk Phase 2I from the verified phase-2h release commit on main in D:\AI\DramaDesk. Check the current Windows instance and preserve the profile, queue, source and history. Read README.md, TESTS.txt, PROVENANCE.md and HANDOFF.md. Obtain a documented authorized Hongguo series feed or an explicitly licensed distributor manifest. Verify title ID, episode IDs, rights, complete count, order and unique payloads before accepting integration. Test uninterrupted retrieval, real interrupted-range recovery, restart, browser chapter navigation and full-length AMD encoding. Keep public guest playback separate from exports. No thumbnails, mock integrations, emulators, mirroring or access-control workarounds. Run cumulative CI and publish the verified Windows ZIP with evidence and limitations.

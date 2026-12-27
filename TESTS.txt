@@ -370,3 +370,16 @@ Loaded 2 links. Verify order and total before queuing.
 Manifest UI validation and ordering passed
 order.m3u file import passed
 series.rss file import passed
+
+Phase 2H | Native Windows x64 | 2026-12-27
+Go 1.26.5. Installed 2G with the official installer alongside the clone. Verified ZIP, manifest and baseline. Windows test binary beside FFmpeg 9.1 essentials passed 15/15 tests including TestSourceIntegrity and TestPickerRuntime. go vet ./... and go test -count=1 ./cmd/setup passed. FolderBrowserDialog instantiated in STA, no manual folder selection check. Existing generated-media and local-server regressions remain separate from live evidence.
+
+Windows live checks used the Go app with an isolated APPDATA profile. A temporary Go overlay replaced automatic Edge launching with printing the app URL to a private pipe. Playwright drove installed Microsoft Edge. No change to playback, network, persistence, export or DPAPI code in the overlay.
+72 titles from the combined guest catalogue. Guest lookup 7722558818290256921 showed 3 published pages / 124 episodes, lock marker from 4. One unique video element source on those pages. Preview duration 148.816984 s, width 640. History position advanced from 18.056724 to 22.93152 s across process restart. No credential use or restricted downloads.
+Next, Previous and auto-next passed on 12.078376 s and 15.081746 s excerpts of actual episodes 2 and 3. UI landscape AMF export on RX 9070 XT produced H.264 1920x1080, Lavc63.24.100 h264_amf, AAC, two chapters. Full serial used Original mode.
+Live 2G interrupted queue loaded as Paused in 2H. The separate 2H job was paused during download, restarted and resumed with verified complete files staged in its cache. This verifies recovery with completed files. Live byte-range continuation from a partial file was not established.
+Undersea Kingdom (1936), 12 files, 1807742834 input bytes. Episode 1 via 2G queue, others via the Go download function in temporary native test runners and episode 4 via HTTPS from the archive mirror. Slow transfers used the archive's published alternate. All sizes and SHA-1 values matched numbered metadata. No uninterrupted single-job retrieval claim.
+Original export 1808328246 bytes, 12933.445 s, 12 ordered chapters. Edge decoded chapters 1, 9 and 12 after restart. verify_original.py compared all ordered source payloads with the combined file. Matching SHA-256 results
+H.264 Annex B 89316e20bc083b402925efbf9bd10fd43ac327e98999dc814c6f5268afb8304c
+AAC 4d523ec228670a704b71b0ebb0e8908b1f223f9344ef405c4daceb0c351f4f70
+This verifies identity relative to the publisher's file listing. It does not establish Hongguo completeness or a manual review of every frame.
