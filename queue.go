@@ -20,6 +20,7 @@ type entry struct {
 	Task                             *Job
 }
 type records struct {
+	History  map[string]Position
 	Progress map[string]Position
 	Jobs     []*entry
 	Stars    map[string]Show
@@ -52,6 +53,7 @@ func openManager(root string) (*manager, error) {
 	if e = json.Unmarshal(b, &q.records); e != nil {
 		return nil, e
 	}
+	q.migrateHistory()
 	if q.Stars == nil {
 		q.Stars = map[string]Show{}
 	}
@@ -195,6 +197,7 @@ func (q *manager) change(op, id string, j Job, s Show) error {
 		switch {
 		case op == "remove" && x.Task == nil:
 			delete(q.Progress, "saved/"+id)
+			delete(q.History, "saved/"+id)
 			q.Jobs = append(q.Jobs[:i], q.Jobs[i+1:]...)
 		case op == "pause" && x.Status == "Running":
 			x.Status = "Pausing"

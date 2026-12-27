@@ -28,7 +28,12 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
   assert p.input_value('#episode')=='1'
   p.click('#screen button');print('Local player next, previous, speed and automatic advance passed',flush=True)
   p.click('#howmany');p.locator('#parts button').nth(1).click();p.click('#start');p.click('#work summary')
-  p.wait_for_selector('#history .job');p.click('#history .job button:first-child')
+  p.wait_for_selector('#history .job')
+  with p.expect_download() as dl:p.get_by_text('Chapters TXT',exact=True).click()
+  text=Path(dl.value.path()).read_text()
+  assert '00:00 Episode 1' in text and 'Episode 3' in text and 'Episode 2' not in text,text
+  print('Chapters TXT verified',flush=True)
+  p.click('#history .job button:first-child')
   p.wait_for_selector('#next:enabled')
   labels=p.locator('#episode option').all_text_contents();print(labels,flush=True)
   assert labels==['Episode 1','Episode 3']
@@ -44,6 +49,9 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
    p.wait_for_timeout(60)
   assert p.eval_on_selector('#video','v=>v.currentTime>5')
   print('Playback position restored after full application restart',flush=True)
+  p.click('#screen button');p.click('#watchLog');p.wait_for_selector('#logItems article')
+  assert 'Navigation' in p.inner_text('#logItems')
+  print('Watch history persisted',flush=True)
   assert not errors,errors
   print('Chapter navigation passed',flush=True)
  finally:app.terminate()

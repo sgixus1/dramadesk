@@ -293,3 +293,80 @@ Undersea Kingdom (1936) 12
 12 206 bytes 0-1023/112526455
 11 206 bytes 0-1023/137800191
 All 12 MP4 range checks passed
+
+Phase 2G · cloud Linux, Go race detection, Windows cross-build and Go vet. Browser checks with public catalogue, independent QR decoding, local videos generated for playback and chapter checks. Native Windows installer launch not tested.
+=== RUN   TestMergeCatalog
+--- PASS: TestMergeCatalog (0.00s)
+=== RUN   TestOrderedFeeds
+--- PASS: TestOrderedFeeds (0.00s)
+=== RUN   TestFeedPlayback
+--- PASS: TestFeedPlayback (0.03s)
+=== RUN   TestGuestPages
+--- PASS: TestGuestPages (0.04s)
+=== RUN   TestGuestWatchHistory
+--- PASS: TestGuestWatchHistory (0.00s)
+=== RUN   TestCompile
+    main_test.go:32: Encoding 1 / 2
+    main_test.go:32: Encoding 2 / 2
+    main_test.go:32: Merging and checking duration…
+    main_test.go:32: Saved  /tmp/TestCompile4169015430/001/out/电影.mp4
+    main_test.go:45: Checking original streams 1 / 2
+    main_test.go:45: Checking original streams 2 / 2
+    main_test.go:45: Merging and checking duration…
+    main_test.go:45: Saved  /tmp/TestCompile4169015430/001/out/Original.mp4
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Episode 1 · 0.0 MiB · 19.78 MiB/s
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: AMD encoding failed. Restarting all episodes on CPU.
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Episode 1 · 0.0 MiB · 48.50 MiB/s
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: Downloading 2 / 2
+    main_test.go:57: Episode 2 · 0.0 MiB · 46.71 MiB/s
+    main_test.go:57: Encoding 2 / 2
+    main_test.go:57: Merging and checking duration…
+    main_test.go:57: Saved  /tmp/TestCompile4169015430/001/out/Wide.mp4
+--- PASS: TestCompile (6.91s)
+=== RUN   TestCatalog
+--- PASS: TestCatalog (0.00s)
+=== RUN   TestSeriesEndToEnd
+    media_test.go:67: HTTPS manifest sorted, downloaded, merged and served correct playback range
+--- PASS: TestSeriesEndToEnd (2.63s)
+=== RUN   TestRejectBadSeries
+--- PASS: TestRejectBadSeries (0.00s)
+=== RUN   TestQueueRecovery
+    queue_test.go:94: HTTPS requests for episodes 1 and 2 after restart: 1 2
+--- PASS: TestQueueRecovery (2.67s)
+=== RUN   TestInterruptedTransfer
+    reliability_test.go:41: Episode 1 · 0.0 MiB · 0.05 MiB/s
+    reliability_test.go:41: Retrying episode 1 · attempt 2/3
+    reliability_test.go:41: Resuming episode 1 from byte 3
+    reliability_test.go:41: Episode 1 · 0.0 MiB · 0.02 MiB/s
+    reliability_test.go:41: Episode 1 · 0.0 MiB · 0.12 MiB/s
+    reliability_test.go:41: Retrying episode 1 · attempt 2/3
+    reliability_test.go:41: Episode 1 · 0.0 MiB · 0.02 MiB/s
+--- PASS: TestInterruptedTransfer (2.06s)
+=== RUN   TestArchiveSeries
+--- PASS: TestArchiveSeries (0.00s)
+=== RUN   TestPositionRecovery
+--- PASS: TestPositionRecovery (0.00s)
+PASS
+ok  	dramadesk	15.382s
+=== RUN   TestSafeInstall
+--- PASS: TestSafeInstall (0.01s)
+PASS
+ok  	dramadesk/cmd/setup	1.070s
+Guest series pages: 3 Public website lists 3 of 124 episodes as accessible · Public preview found · Website lock icon first appears on episode 4
+QR decoded and matched published episode 2 page
+Horror 24 of 24 titles · Page 1 · 1/1 feeds loaded
+Local player next, previous, speed and automatic advance passed
+Chapters TXT verified
+['Episode 1', 'Episode 3']
+Playback position restored after full application restart
+Watch history persisted
+Chapter navigation passed
+Expected a title, count and a complete numbered episode list
+Loaded 2 links. Verify order and total before queuing.
+Manifest UI validation and ordering passed
+order.m3u file import passed
+series.rss file import passed

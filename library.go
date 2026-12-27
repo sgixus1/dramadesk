@@ -14,6 +14,8 @@ import (
 )
 
 type Position struct {
+	Completed    bool
+	Number       int
 	ID, Title    string
 	Episode      int
 	At, Duration float64
@@ -38,7 +40,8 @@ func (q *manager) positions(w http.ResponseWriter, r *http.Request) {
 		if q.Progress == nil {
 			q.Progress = map[string]Position{}
 		}
-		if v.At == 0 {
+		q.remember(v)
+		if v.At == 0 || v.Completed {
 			delete(q.Progress, v.ID)
 		} else {
 			v.Updated = time.Now().UnixMilli()

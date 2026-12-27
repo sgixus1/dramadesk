@@ -13,6 +13,7 @@ import (
 )
 
 type availability struct {
+	Pages            []EpisodePage
 	Count            int
 	Reported         *int
 	Preview          bool
@@ -51,6 +52,7 @@ func publicStatus(b []byte, id string) (availability, bool) {
 			a.Unlocked = append(a.Unlocked, n)
 		}
 	}
+	a.Pages = publishedPages(b, id, d.Detail.Total)
 	return a, true
 }
 func checkPublic(w http.ResponseWriter, r *http.Request) {

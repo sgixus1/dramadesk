@@ -1,5 +1,5 @@
 # DramaDesk · Windows x64
-Extract the entire ZIP to a writable folder. Keep all three executables together. Launch DramaDesk.exe with Microsoft Edge installed. It opens Edge in app mode using an ephemeral loopback-only Go process. Use Pause or Cancel before closing the window if you want to stop work. Queued exports continue while the background process runs. After 90 seconds without activity the idle process exits. Reopen the EXE if a suspended window loses its session. Executables are not signed by this project.
+Extract the entire ZIP to a writable folder on your Windows PC. Double-click Install-DramaDesk.exe to create D:\AI\DramaDesk, verify the package, copy the complete build and launch it. If that directory exists, setup chooses a fresh D:\AI\DramaDesk-2G-N folder and leaves the original untouched. The verification manifest checks for damaged files, not publisher identity. Setup needs a writable D: drive. For portable use launch DramaDesk.exe directly beside ffmpeg.exe and ffprobe.exe. Microsoft Edge is required. It opens Edge in app mode using an ephemeral loopback-only Go process. Use Pause or Cancel before closing the window if you want to stop work. Queued exports continue while the background process runs. After 90 seconds without activity the idle process exits. Reopen the EXE if a suspended window loses its session. Executables are not signed by this project.
 
 Browse the combined Hongguo collections or enter a film title and episode count manually. Search and genre filtering apply to loaded titles only. Choosing a poster opens details and links to the public player. Use for export fills the title and count. It does not supply media. Catalogue and artwork require network access and may be restricted by region. No Android login, offline cache extraction, playback decryption, automatic Hongguo full-series retrieval, thumbnail generation or upload.
 
@@ -8,8 +8,9 @@ Use either a dedicated folder containing 001.mp4 through N.mp4 (the last number 
 Original mode (default) copies matching H.264 and AAC streams without re-encoding. For incompatible sources choose portrait or landscape. Both re-encode to 30 fps H.264 with black padding and stereo AAC. Optional SRT must be a single UTF-8 timeline covering the film. It becomes a selectable subtitle track. AMD AMF requires compatible drivers and FFmpeg support. On AMD encoder failure the full job restarts on CPU and reuses completed downloads. Default CPU encoding can take considerable time. Test a short export first. Keep your originals.
 
 ## Build and provenance
-Original Go source and embedded HTML in source/. Go 1.24.4, standard library only. Linux tests require FFmpeg and ffprobe on PATH. Run go test -v. Build from source/ in Windows PowerShell with
+Original Go source and embedded HTML in source/. Go 1.24.4 with the included go-qrcode dependency and license under source/vendor. Linux tests require FFmpeg and ffprobe on PATH. Run go test -v. Build from source/ in Windows PowerShell with
     go build -trimpath -ldflags="-s -w -H windowsgui" -o ../DramaDesk.exe .
+    go build -trimpath -ldflags="-s -w" -o ../Install-DramaDesk.exe ./cmd/setup
 Public catalogue from https://hongguoduanju.com/ via embedded metadata. No third-party downloader source included.
 FFmpeg and ffprobe from Gyan 9.1 essentials https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
 Original archive SHA256 b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd verified against publisher. See LICENSE for bundled FFmpeg GPL. Upstream sources https://ffmpeg.org/releases/ and build information https://www.gyan.dev/ffmpeg/builds/ . Do not redistribute without satisfying applicable source obligations.
@@ -76,7 +77,7 @@ Regression check for genre browsing, numbered local episode playback, auto-next,
 
 ## Phase 2F · Discovery, sources and playback memory
 
-**Hongguo.** Open a poster and choose Check web preview. The app reads the public player for that series ID, checks reported access and looks for a preview and visible lock icons. This does not log into a phone account. Website indicators do not describe Android availability. The user reports all episodes playable inside the Android app. Controls on the first rendered tab are not proof of playable files or download permission. The Hongguo website link remains available. Public pages can change by date, network and region.
+**Hongguo.** Open a poster and choose Find episode pages. The app reads the public player for that series ID, checks reported access and looks for a preview and visible lock icons. This does not log into a phone account. Website indicators do not describe Android availability. The user reports all episodes playable inside the Android app. Controls on the first rendered tab are not proof of playable files or download permission. The Hongguo website link remains available. Public pages can change by date, network and region.
 
 **Searching.** Choose a genre or More genres. Type a title, cast name, keyword or ID. Search 3 more pages appends up to three pages to the current collection and repeats the filter. A partial feed response stops expansion. This is not a global search across unseen pages.
 
@@ -90,3 +91,13 @@ Regression check for genre browsing, numbered local episode playback, auto-next,
 
 ## Reproducing the Phase 2F checks
 From source/ on Linux run go test -race ./... and go build -o /tmp/desk . With Python Playwright installed and CHROMIUM set to a compatible browser, run python discovery_check.py /tmp/desk and python navigation_check.py /tmp/desk. Live availability, episode counts and ranking order can change. python archive_check.py /tmp/desk requests 1 KiB byte ranges and checks MP4 signatures for a 12-part archive item. It does not download the complete item.
+
+## Phase 2G · Guest viewing and watch history
+
+There is no sign-in step. Choose a poster, then Find episode pages. DramaDesk displays episode URLs explicitly published in the website's TVSeason metadata for this series. Episode links open Hongguo in a browser. Phone QR encodes that same public URL locally. It does not include the desktop session key, cookies, account information or local paths. No QR is needed to play a preview or use the export queue.
+
+The web page count can be smaller than the episode count shown on your Android phone. A page listing does not guarantee playback, export permission or a downloadable file. Only the public preview plays directly from the web inside DramaDesk. For a complete export choose numbered local MP4s or import an authorised series list. After a successful export, expand Export history and choose Chapters TXT to save timestamp lines from the final file. The text retains original episode numbers for partial selections.
+
+Watch history keeps the latest state of up to 250 titles in the local profile, including finished videos. Continue watching remains a separate list of unfinished playback positions. Removing a watch record also removes its resume position. Clear history asks for confirmation and leaves files, exports and favourites intact. For a playlist, reopen the same ordered inputs to resume. Watching a page outside DramaDesk is not tracked.
+
+Build dependencies include github.com/skip2/go-qrcode at da1b6568686e. See source/vendor/github.com/skip2/go-qrcode/LICENSE. For the guest QR browser test, install zxing-cpp and Pillow in addition to Playwright, specify CHROMIUM and run python guest_check.py /tmp/desk with a Linux test build. The test decodes the on-screen QR independently.

@@ -433,6 +433,10 @@ func main() {
 			w.Write(page)
 			return
 		}
+		if r.URL.Path == "/phone/"+token && r.Method == "GET" {
+			handoff(w, r)
+			return
+		}
 		if prefix := "/watch/" + token + "/"; strings.HasPrefix(r.URL.Path, prefix) && r.Method == "GET" {
 			name := strings.TrimPrefix(r.URL.Path, prefix)
 			if strings.HasPrefix(name, "playlist/") {
@@ -468,6 +472,8 @@ func main() {
 		}
 		last.Store(time.Now().Unix())
 		switch r.URL.Path {
+		case "/history":
+			queue.history(w, r)
 		case "/availability":
 			checkPublic(w, r)
 		case "/progress":
