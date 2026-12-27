@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
   print('Comedy',p.inner_text('#info'),flush=True);assert '1/1 feeds' in p.inner_text('#info')
   p.click('#bigger');p.wait_for_selector('#bigger:enabled',state='attached',timeout=88000)
   print('Expanded search',p.inner_text('#info'),flush=True);assert p.locator('.card').count()>24
-  p.click('#importer summary');p.click('#classics');p.wait_for_selector('#importList:enabled',timeout=40000)
+  p.select_option('#mode','list');p.click('#classics');p.wait_for_selector('#importList:enabled',timeout=40000)
   print(p.input_value('#film'),p.inner_text('#report'),flush=True);assert p.input_value('#count')=='12'
   p.fill('#query','https://hongguoduanju.com/player/7722809479158320153');p.click('#lookup')
   p.wait_for_selector('#sheet[open]');assert '一品布衣' in p.inner_text('#name')

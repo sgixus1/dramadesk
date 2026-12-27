@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 import tempfile,subprocess,os,json
 with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
  a=subprocess.Popen([os.environ['DESK_BINARY']],env=dict(os.environ,XDG_CONFIG_HOME=d),stdout=subprocess.PIPE,text=True)
- b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--disable-gpu']);p=b.new_page();p.goto(a.stdout.readline().strip());p.click('#importer summary')
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox','--disable-gpu']);p=b.new_page();p.goto(a.stdout.readline().strip());p.select_option('#mode','list')
  clips=[dict(number=i,url=f'https://example.invalid/{i}.mp4') for i in (2,1)]
  for n in (3,2):
   p.fill('#manifest',json.dumps(dict(title="测试",count=n,episodes=clips)));p.click('#importList');p.wait_for_selector('#importList:enabled')

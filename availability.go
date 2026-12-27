@@ -17,6 +17,7 @@ type availability struct {
 	Count            int
 	Reported         *int
 	Preview          bool
+	Protected        bool
 	Unlocked, Locked []int
 }
 
@@ -25,8 +26,9 @@ var episodeButton = regexp.MustCompile(`(?s)<button[^>]*aria-label="ç¬¬([0-9]+)é
 func publicStatus(b []byte, id string) (availability, bool) {
 	var data struct {
 		Loader map[string]struct {
-			ID     string `json:"series_id"`
-			Detail struct {
+			ID        string `json:"series_id"`
+			Protected bool   `json:"protectedPlayback"`
+			Detail    struct {
 				Total  int  `json:"episode_cnt"`
 				Access *int `json:"accessible_episode_cnt"`
 			} `json:"seriesDetail"`
@@ -40,7 +42,7 @@ func publicStatus(b []byte, id string) (availability, bool) {
 	if d.ID != id || d.Detail.Total < 1 {
 		return availability{}, false
 	}
-	a := availability{Count: d.Detail.Total, Reported: d.Detail.Access, Preview: clip.Match(b)}
+	a := availability{Count: d.Detail.Total, Reported: d.Detail.Access, Preview: clip.Match(b), Protected: d.Protected}
 	for _, m := range episodeButton.FindAllSubmatch(b, 100) {
 		n, _ := strconv.Atoi(string(m[1]))
 		if n < 1 || n > a.Count {

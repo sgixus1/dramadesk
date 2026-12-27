@@ -41,3 +41,22 @@ The previous staged-cache limitation has been closed for the licensed archive ex
 ### Next-phase prompt
 
 Continue DramaDesk Phase 2J from the verified phase-2i tag on main in D:\AI\DramaDesk. Inspect the current installation, HANDOFF.md, README.md, TESTS.txt and PROVENANCE.md. Preserve history, settings, guest access, queue and saved receipts. Prioritize an authorized Hongguo distributor manifest with independent rights evidence. Verify the series ID, published episode identities, all numbered hashes, real delivery, recovery, receipt and full AMD output. Keep streaming separate from download permission. If no feed is available, report that gate explicitly. No thumbnails, simulated integrations, emulators, mirroring or access-control bypasses. Verify Windows and cumulative CI before publishing.
+
+## Phase 2J | 2026-12-28
+
+Start from tag phase-2j on main and match its SHA with the installed COMMIT.txt. Parent a37bbf5c583dc13e770bbfd17cb322811b92c1bd. Setup uses a fresh DramaDesk-2J-N folder when the base folder exists.
+
+Reported failure. The user opened 魔神人生：弃子问天第六季 (7722534784567626814, 437 episodes), chose Use for export and got a missing episode error. It was reproduced on the unmodified 2I package in Edge. Two defects combined. Use for export opened the numbered-folder mode without saying so, so a catalogue title looked like a download and an empty folder reported Missing episode 1. The queue poll then overwrote the message within about 1.6 seconds.
+
+Changes
+- Three named workflows in #mode with the values series, list and local. Code compares values, never option positions.
+- Download series in the detail sheet opens a source panel with the catalogue total, the guest streaming count, the authorized download count and the reason. Start stays disabled until a list with the same SeriesID and Count is matched. Then one click queues every episode.
+- folder.go holds one folder scanner used by both export validation and POST /folder, which feeds the live coverage panel. Every gap is listed. A partial film always needs an explicit selection, by episode number or with Select only the N found.
+- #warning holds input problems until the input changes. #queueWarning holds queue state. Polling writes only to the second.
+- workflow_check.py replays the report and the rejection rules.
+
+Hongguo status: BLOCKED. No authorized download feed, export API or distributor manifest was found. Three of 437 episodes are streamable as a guest and playback is marked protected. The referenced third-party clients obtain episodes by forging app signatures and decrypting streams, so nothing was taken from them. No Hongguo episode was downloaded and the integration is not accepted. PROVENANCE.md lists the sources. TESTS.txt separates Hongguo evidence from the licensed archive regression.
+
+### Next-phase prompt
+
+Continue DramaDesk Phase 2K from the verified phase-2j tag on main in D:\AI\DramaDesk. Read HANDOFF.md, README.md, TESTS.txt and PROVENANCE.md and inspect the current installation. Preserve history, settings, guest access, queue and receipts. Full Hongguo downloads remain blocked until a rights holder or the platform supplies an authorized feed. If one is available, verify its rights evidence, series ID, episode IDs, complete count, hashes and real delivery, then connect it to seriesReady in ui.html so Download series needs no manual list. If none is available, report that gate and do not work around it. No thumbnails, mock integrations, emulators, mirroring or access-control bypasses. Verify Windows and cumulative CI before publishing.

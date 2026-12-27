@@ -139,49 +139,18 @@ func sources(j Job) ([]string, error) {
 			a[i] = l
 		}
 	} else {
-		files, e := os.ReadDir(j.Folder)
-		if e != nil {
+		var e error
+		if a, e = scanFolder(j.Folder, j.Count); e != nil {
 			return nil, e
-		}
-		for _, f := range files {
-			if f.IsDir() || !strings.EqualFold(filepath.Ext(f.Name()), ".mp4") {
-				continue
-			}
-			n := number.FindAllString(strings.TrimSuffix(f.Name(), filepath.Ext(f.Name())), -1)
-			if len(n) == 0 {
-				continue
-			}
-			i, _ := strconv.Atoi(n[len(n)-1])
-			if i < 1 || i > len(a) || a[i-1] != "" {
-				return nil, fmt.Errorf("Duplicate or out-of-range episode in %s", f.Name())
-			}
-			a[i-1] = filepath.Join(j.Folder, f.Name())
 		}
 	}
 	if err := j.Identity.validate(a); err != nil {
 		return nil, err
 	}
-	if len(j.Selected) > 0 {
-		var picked []string
-		last := 0
-		for _, n := range j.Selected {
-			if n <= last || n > j.Count || a[n-1] == "" {
-				return nil, fmt.Errorf("Invalid or missing episode %d", n)
-			}
-			picked = append(picked, a[n-1])
-			last = n
-		}
-		if len(picked) != j.Count && j.Subs != "" {
-			return nil, fmt.Errorf("Remove full-film subtitles for a partial export")
-		}
-		return picked, nil
+	if n := len(j.Selected); n > 0 && n != j.Count && j.Subs != "" {
+		return nil, fmt.Errorf("Remove full-film subtitles for a partial export")
 	}
-	for i, s := range a {
-		if s == "" {
-			return nil, fmt.Errorf("Missing episode %d", i+1)
-		}
-	}
-	return a, nil
+	return selectEpisodes(a, j.Selected)
 }
 func toolCommand(ctx context.Context, dir, name string, args ...string) *exec.Cmd {
 	if runtime.GOOS == "windows" {
@@ -534,6 +503,8 @@ func main() {
 		switch r.URL.Path {
 		case "/history":
 			queue.history(w, r)
+		case "/folder":
+			inspectFolder(w, r)
 		case "/availability":
 			checkPublic(w, r)
 		case "/progress":

@@ -396,3 +396,24 @@ A separate single-selection run retained episode 12 of 12 in the saved receipt. 
 
 Full-length 2I landscape conversion on AMD RX 9070 XT, 23:20:30 to 23:43:12 local time, using the 12 retained archive originals in a numbered folder. All twelve prepared files and the final file reported Lavc63.24.100 h264_amf. No CPU fallback. The earlier 2H comparison process was retired separately.
 Final 1920x1080 at 30 fps with AAC, 12766958868 bytes, 12933.467 s, SHA-256 c0fb081fbdcd514b5c7184033a24c34987f1103417bc47bef5ea72584e57e7c6. All 12 ordered chapters were present, each duration within 0.12 s of the corresponding original. Edge played every chapter start after restart without page errors. The checks do not imply a frame-by-frame visual review.
+
+Phase 2J | Native Windows x64 | 2026-12-28
+Go 1.26.5 build beside FFmpeg 9.1 essentials. 22/22 native app tests passed, including TestFolderProblems, TestEmptyFolderNeverQueued, TestEpisodeRanges, TestProtectedPlayer and TestArchiveGapMessage. go test -count=1 ./cmd/setup and go vet ./... passed. The Windows GUI build was driven through installed Edge with Playwright in isolated profiles. No launcher overlay. The harness started the EXE with its own APPDATA and read the session address from that profile.
+
+A. Reported failure, reproduced on the unmodified 2I package
+魔神人生：弃子问天第六季, 7722534784567626814, 437 episodes, Use for export. Blank folder gave "open : The system cannot find the file specified." An empty folder gave "Missing episode 1". A folder without 5, 9 and 10 gave "Missing episode 5" only. Each message was erased by the queue poll after 0.85 to 1.45 s. Nothing was queued.
+
+B. Same title in 2J, workflow_check.py, 21/21 checks passed
+Download series showed 437 in catalogue, 3 streamable as guest, 0 authorized downloads, lock from episode 4 and protected playback, before any export. The button was disabled. Input errors stayed through 6 s of polling and cleared when the input changed. Gaps were listed as 5, 9-10 with 434 found. Select only the 434 found made an explicit partial selection. Lists with another title, 436 episodes or another series ID were rejected. A matching 437-entry fixture enabled one-click queueing of all episodes. Its hosts do not exist, so the job failed with a network message. This proves matching and queueing only.
+
+C. Hongguo: BLOCKED
+No authorized feed was found. No Hongguo episode was downloaded or exported. Only the public preview was streamed. Results B, D and E are not evidence of a Hongguo download.
+
+D. 437 local files into one MP4
+437 generated one-second clips in a numbered folder, started from the exact catalogue title with Use my own files. One MP4 in 181 s, 437 chapters titled Episode 1 to Episode 437 in order. verify_original.py matched the H.264 and AAC payloads of all ordered inputs. Swapping inputs 5 and 6 failed as expected.
+
+E. Licensed regression, Undersea Kingdom (1936), Internet Archive, CC BY 4.0
+Import licensed list, 12 episodes, fresh cache. The process was killed at 3/12 verified, reopened as Paused and resumed. Saved after 10 min 55 s, 1808328246 bytes, SHA-256 68791307cffe7baa4403f286061c351c78c07c3f535bbb4308b5cb8fb12bd5db, identical to the 2I exports. The receipt matched all 12 manifest hashes in order. After another restart all 12 chapters played in Edge. The download ran on the build before a final refactor of the button label code. Playback and receipt checks used the refactored build.
+
+F. Other regressions
+import, discovery, guest, navigation, live preview and archive range checks passed. Four-clip landscape export reported Lavc63.24.100 h264_amf, 1920x1080, 4 chapters. Full-length AMF was not repeated in 2J. A copy of the existing user profile opened with the same queue, history, favourites, watch log and output folder in 2I and 2J.

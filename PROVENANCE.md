@@ -29,3 +29,14 @@ Ordered source file names and archive SHA-1 values for this run
 Parent 178c4b3267f51560d2dd7d1b3686756706a83e69. The built-in JSON example references the same Republic Pictures serial and CC BY 4.0 item listed above. Metadata and files came from https://archive.org/metadata/undersea-kingdom-1936 and the archive-listed alternate https://dn710104.ca.archive.org/0/items/undersea-kingdom-1936/ . SHA-256 values were computed locally after checking the original downloads against the archive SHA-1 list. The JSON uses the archive identifier and file names as IDs. Entries are presented in reverse order to exercise numerical ordering. No movies, clips or thumbnails are distributed.
 
 Checked the official https://hongguoduanju.com/ catalogue and the three published episode pages for 7722558818290256921 again. Only one distinct embedded public video source was observed. No supported licensed Hongguo media manifest was available for positive full-series acceptance. Matching public metadata to a supplied list is a separate operation from obtaining the list or verifying rights.
+
+## Phase 2J
+
+Parent a37bbf5c583dc13e770bbfd17cb322811b92c1bd, tag phase-2i. Public Hongguo material was read without an account on 2026-12-27 and 2026-12-28 from Singapore. Results can differ by date and region.
+
+- https://hongguoduanju.com/player/7722534784567626814 is the reported title, 魔神人生：弃子问天第六季. Its embedded metadata stated episode_cnt 437, accessible_episode_cnt 3, three entries in vid_list, protectedPlayback true and pay_type 0. The page rendered 30 episode buttons, 27 with a lock icon, starting at episode 4. One public video file was referenced, episode 1 at 360p, in a player marked nodownload. The page directs viewers to the Hongguo app for the full series.
+- https://hongguoduanju.com/robots.txt disallows /player/*/*, /series/ and /query/. DramaDesk does not request those paths.
+- No download feed, export API or distributor manifest was found on the site or through web searches. The viewer agreement for the Hongguo app could not be located, so its terms were not reviewed.
+- https://github.com/aston314/hongguo-tv and https://github.com/aston314/hongguo-tv-releases were read as documentation only. Neither states a licence. They describe obtaining episodes with generated app request signatures, registered device identities and decryption of protected streams. That circumvents access controls. No code, keys, endpoints or method was used.
+
+The Undersea Kingdom serial remains a separate licensed regression source, listed above. It is not evidence about Hongguo. The 437 clips used for the merge test were generated locally and are not distributed.

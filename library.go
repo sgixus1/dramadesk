@@ -116,11 +116,15 @@ func archiveSeries(id string, r io.Reader) (Job, error) {
 		return Job{}, fmt.Errorf("This item needs at least two numbered public MP4 files")
 	}
 	links := make([]string, len(numbered))
+	var gaps []int
 	for i := range links {
 		links[i] = numbered[i+1]
 		if links[i] == "" {
-			return Job{}, fmt.Errorf("Missing episode %d", i+1)
+			gaps = append(gaps, i+1)
 		}
+	}
+	if len(gaps) > 0 {
+		return Job{}, fmt.Errorf("This Internet Archive item has %d numbered MP4 files but none for episode %s. Nothing was imported", len(numbered), episodeRanges(gaps))
 	}
 	return Job{Verify: true, Checksums: checks, Title: a.Metadata.Title, Count: len(links), Links: strings.Join(links, "\n")}, nil
 }

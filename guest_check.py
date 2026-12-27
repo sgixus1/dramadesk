@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as profile,sync_playwright() as pw:
   decoded=zxingcpp.read_barcode(Image.open(io.BytesIO(qr.screenshot())))
   assert decoded and decoded.text==urls[1]
   print('QR decoded and matched published episode 2 page',flush=True)
-  p.click('#mobile button');p.click('#close');p.click('#watchLog')
+  p.click('#mobile button');p.click('#close');p.click('#watchLog');p.wait_for_selector('#log[open]')
   assert 'No watch history' in p.inner_text('#logInfo')
   assert not errors,errors
  finally:proc.terminate()
