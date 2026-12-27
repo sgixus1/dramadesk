@@ -25,3 +25,39 @@ ok  	dramadesk	9.640s
 一品布衣5：入蜀篇
 Saved /tmp/result/原版.mp4
 50 decoded video frames match input sequence
+Phase 2B Linux Go, Chromium and FFmpeg checks
+=== RUN   TestMergeCatalog
+--- PASS: TestMergeCatalog (0.00s)
+=== RUN   TestCompile
+    main_test.go:32: Encoding 1 / 2
+    main_test.go:32: Encoding 2 / 2
+    main_test.go:32: Merging and checking duration…
+    main_test.go:32: Saved  /tmp/TestCompile1409826152/001/out/电影.mp4
+    main_test.go:45: Checking original streams 1 / 2
+    main_test.go:45: Checking original streams 2 / 2
+    main_test.go:45: Merging and checking duration…
+    main_test.go:45: Saved  /tmp/TestCompile1409826152/001/out/Original.mp4
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: AMD encoding failed. Restarting all episodes on CPU.
+    main_test.go:57: Downloading 1 / 2
+    main_test.go:57: Encoding 1 / 2
+    main_test.go:57: Downloading 2 / 2
+    main_test.go:57: Encoding 2 / 2
+    main_test.go:57: Merging and checking duration…
+    main_test.go:57: Saved  /tmp/TestCompile1409826152/001/out/Wide.mp4
+--- PASS: TestCompile (12.64s)
+=== RUN   TestCatalog
+--- PASS: TestCatalog (0.00s)
+PASS
+ok  	dramadesk	12.646s
+72 of 72 titles · 5/5 feeds loaded
+Featured 27
+Live action 24
+AI drama 24
+Motion comics 24
+Hot 20
+ 72
+一品布衣5：入蜀篇 99 episodes · 9.1 / 10 · Hot #18 · Live action Hongguo reports 3 of 99 episodes accessible. This is not a download count. 102
+Saved /tmp/result/Phase2Bfinal.mp4 []
+50 decoded video frames match input sequence

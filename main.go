@@ -44,8 +44,13 @@ func get(ctx context.Context, url string) (io.ReadCloser, error) {
 }
 
 type Show struct {
-	ID, Title, Cover, Tags string
-	Count                  int
+	ID, Title, Cover, Tags, Intro, Kind string
+	Cast                                []string
+	Access                              *int
+	Rating                              float64
+	Featured                            bool
+	Rank                                int
+	Count                               int
 }
 
 func catalog(b []byte) []Show {
@@ -64,9 +69,17 @@ func catalog(b []byte) []Show {
 		case map[string]any:
 			id, _ := v["series_id"].(string)
 			title, _ := v["series_title"].(string)
+			if title == "" {
+				title, _ = v["series_name"].(string)
+			}
+			if key, ok := v["seriesId"].(string); ok && seriesNumber.MatchString(key) && v["rankType"] == "hot_play" {
+				if n, ok := v["rank"].(float64); ok && n > 0 {
+					out = append(out, Show{ID: key, Rank: int(n)})
+				}
+			}
 			cover, _ := v["series_cover"].(string)
 			count, _ := v["episode_cnt"].(float64)
-			if title != "" && id != "" && !seen[id] && count > 0 {
+			if title != "" && seriesNumber.MatchString(id) && !seen[id] && count > 0 {
 				seen[id] = true
 				tags := []string{}
 				cats, _ := v["category_list"].([]any)
@@ -76,7 +89,9 @@ func catalog(b []byte) []Show {
 						tags = append(tags, t)
 					}
 				}
-				out = append(out, Show{id, title, cover, strings.Join(tags, " · "), int(count)})
+				s := Show{ID: id, Title: title, Cover: cover, Tags: strings.Join(tags, " · "), Count: int(count)}
+				describe(v, &s)
+				out = append(out, s)
 			}
 			for _, x := range v {
 				walk(x)
@@ -393,17 +408,26 @@ func main() {
 		switch r.URL.Path {
 		case "/ping":
 			fmt.Fprint(w, filepath.Join(home, "Videos", "DramaDesk"))
-		case "/catalog":
-			ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
-			defer cancel()
-			body, err := get(ctx, "https://hongguoduanju.com/")
-			if err != nil {
-				http.Error(w, err.Error(), 502)
+		case "/details":
+			id := r.URL.Query().Get("id")
+			if !seriesNumber.MatchString(id) {
+				http.Error(w, "Invalid ID", 400)
 				return
 			}
-			defer body.Close()
-			b, _ := io.ReadAll(io.LimitReader(body, 8<<20))
-			shows := catalog(b)
+			for _, s := range fetchPage(r.Context(), "detail?series_id="+id) {
+				if s.ID == id && s.Count > 0 {
+					json.NewEncoder(w).Encode(s)
+					return
+				}
+			}
+			http.Error(w, "No additional details", 404)
+		case "/catalog":
+			shows, feeds := browse(r.Context())
+			w.Header().Set("X-Feeds", feeds)
+			if len(shows) == 0 {
+				http.Error(w, "No catalogue pages available", 502)
+				return
+			}
 			urls := map[string]string{}
 			for i, s := range shows {
 				if strings.HasPrefix(s.Cover, "https://") {
