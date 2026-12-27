@@ -20,7 +20,8 @@ jobs:
           git bundle verify /tmp/2G.bundle
           git fetch /tmp/2G.bundle refs/heads/master
           test "$(git rev-parse FETCH_HEAD)" = fb986040c0aa71f371b80c089eb762c0019b1cb4
-          git push origin FETCH_HEAD:refs/heads/history/phase-2g
+          test "$(git rev-parse FETCH_HEAD^)" = ce4a5fef8c75a843e9eff9290b7bae65511f5eae
+          git push origin ce4a5fef8c75a843e9eff9290b7bae65511f5eae:refs/heads/history/phase-2g
   build:
     runs-on: ubuntu-latest
     steps:
